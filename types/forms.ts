@@ -11,10 +11,10 @@ export const studentSchema = z.object({
 export type StudentFormData = z.infer<typeof studentSchema>
 
 export const groupSchema = z.object({
-  name: z.string().min(2, 'Мінімум 2 символи').max(200),
-  subject: z.string().max(100).optional(),
-  description: z.string().max(2000).optional(),
-  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#6366F1'),
+  name: z.string().min(1, 'Назва групи обов\'язкова').max(200, 'Максимум 200 символів'),
+  subject: z.string().max(100, 'Максимум 100 символів').optional().or(z.literal('')),
+  description: z.string().max(1000, 'Максимум 1000 символів').optional().or(z.literal('')),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Невірний формат кольору').default('#6366F1'),
 })
 export type GroupFormData = z.infer<typeof groupSchema>
 

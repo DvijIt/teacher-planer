@@ -81,10 +81,29 @@ export interface CreateGroupPayload {
   color?: string
 }
 
+export interface UpdateGroupPayload {
+  id: string
+  name?: string
+  subject?: string | null
+  description?: string | null
+  color?: string
+}
+
 export interface AddStudentToGroupPayload {
   group_id: string
   student_id: string
   lessons_balance?: number
+}
+
+export interface RemoveStudentFromGroupPayload {
+  group_id: string
+  student_id: string
+}
+
+export interface UpdateGroupStudentBalancePayload {
+  group_id: string
+  student_id: string
+  balance: number
 }
 
 export interface UpdateLessonsBalancePayload {
