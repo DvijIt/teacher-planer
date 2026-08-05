@@ -193,7 +193,8 @@ supabase/
     ├── 001_extensions_and_enums.sql
     ├── 002_tables.sql
     ├── 003_triggers_and_functions.sql
-    └── 004_rls_policies.sql
+    ├── 004_rls_policies.sql
+    └── 005_grants.sql
 ```
 
 Без `storage`-політик і бакетів — файлове сховище не використовується в MVP.

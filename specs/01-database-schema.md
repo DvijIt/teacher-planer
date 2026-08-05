@@ -486,7 +486,19 @@ CREATE TRIGGER trg_homework_statuses_on_insert
    students/groups → group_students → lessons/homework → homework_statuses)
 4. Triggers & Functions
 5. RLS Policies
+6. Grants
 
 Файли: `001_extensions_and_enums.sql`, `002_tables.sql`,
-`003_triggers_and_functions.sql`, `004_rls_policies.sql` (без `005_storage.sql` —
-Storage не використовується).
+`003_triggers_and_functions.sql`, `004_rls_policies.sql`,
+`005_grants.sql` (GRANT привілеїв `anon`/`authenticated`/`service_role` на схему
+`public` — таблиці, routines, sequences; без цього PostgREST відхиляє запити з
+`42501` ще до перевірки RLS-політик; оригінальні `001`-`004` цих GRANT'ів не
+робили). Storage не використовується — `005` зайнятий під grants, а не під
+storage-політики.
+
+> **Примітка на майбутнє:** `005_grants.sql` виконує
+> `ALTER DEFAULT PRIVILEGES ... GRANT ALL ON ROUTINES`, тому будь-яка нова
+> `SECURITY DEFINER`-функція (не тригер) за замовчуванням отримає `EXECUTE` для
+> `anon`/`authenticated`. Якщо така функція не повинна бути доступна як
+> PostgREST `/rpc/`-ендпоінт, наступна міграція має явно зробити
+> `REVOKE EXECUTE ON FUNCTION ... FROM anon, authenticated`.
