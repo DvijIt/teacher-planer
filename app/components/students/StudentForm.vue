@@ -41,18 +41,27 @@ const { mutateAsync: updateStudent } = useUpdateStudentMutation()
 
 const onSubmit = handleSubmit(async (values) => {
   try {
-    const payload = {
-      first_name: values.first_name,
-      last_name: values.last_name,
-      phone: values.phone || undefined,
-      email: values.email || undefined,
-      parent_contact: values.parent_contact || undefined,
-      notes: values.notes || undefined,
-    }
-
     const result = isEditMode.value
-      ? await updateStudent({ id: props.student!.id, ...payload })
-      : await createStudent(payload)
+      ? await updateStudent({
+          id: props.student!.id,
+          first_name: values.first_name,
+          last_name: values.last_name,
+          // `null` (not `undefined`) so a cleared field is actually sent in the
+          // PATCH body and clears the existing DB value — postgrest-js drops
+          // `undefined` keys entirely, leaving the old value untouched.
+          phone: values.phone || null,
+          email: values.email || null,
+          parent_contact: values.parent_contact || null,
+          notes: values.notes || null,
+        })
+      : await createStudent({
+          first_name: values.first_name,
+          last_name: values.last_name,
+          phone: values.phone || undefined,
+          email: values.email || undefined,
+          parent_contact: values.parent_contact || undefined,
+          notes: values.notes || undefined,
+        })
 
     toast.success(isEditMode.value ? 'Учня оновлено' : 'Учня додано')
     emit('success', result)
