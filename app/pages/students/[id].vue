@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { toast } from 'vue-sonner'
 import { Pencil } from '@lucide/vue'
 import { useStudentDetailQuery } from '~/composables/queries/useStudentDetailQuery'
 import StudentForm from '~/components/students/StudentForm.vue'
@@ -88,7 +87,6 @@ const isFormOpen = ref(false)
       v-if="student"
       v-model:open="isFormOpen"
       :student="student"
-      @success="() => refetch()"
     />
   </div>
 </template>

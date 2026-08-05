@@ -181,6 +181,6 @@ const columns: ColumnDef<StudentWithGroups>[] = [
       </div>
     </template>
 
-    <StudentForm v-model:open="isFormOpen" :student="editingStudent" @success="() => refetch()" />
+    <StudentForm v-model:open="isFormOpen" :student="editingStudent" />
   </div>
 </template>

@@ -30,7 +30,10 @@ function decrement() {
 }
 
 function onInputChange(event: Event) {
-  const value = Number((event.target as HTMLInputElement).value)
+  const rawValue = (event.target as HTMLInputElement).value
+  if (rawValue.trim() === '') return
+
+  const value = Number(rawValue)
   if (!Number.isNaN(value)) commit(value)
 }
 </script>
