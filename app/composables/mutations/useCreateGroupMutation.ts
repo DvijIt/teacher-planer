@@ -10,7 +10,7 @@ export function useCreateGroupMutation() {
     mutationFn: async (payload: CreateGroupPayload): Promise<Group> => {
       const { data, error } = await supabase
         .from('groups')
-        .insert({ ...payload, teacher_id: user.value!.id })
+        .insert({ ...payload, teacher_id: user.value!.sub })
         .select()
         .single()
 

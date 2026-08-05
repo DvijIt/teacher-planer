@@ -13,7 +13,7 @@ export function useScheduleQuery(params: Ref<ScheduleQueryParams>) {
       let query = supabase
         .from('lessons')
         .select('*')
-        .eq('teacher_id', user.value!.id)
+        .eq('teacher_id', user.value!.sub)
         .order('start_time', { ascending: true })
 
       if (group_id) query = query.eq('group_id', group_id)
@@ -28,6 +28,6 @@ export function useScheduleQuery(params: Ref<ScheduleQueryParams>) {
 
       return data ?? []
     },
-    enabled: computed(() => !!user.value?.id && (!!params.value.group_id || !!params.value.student_id)),
+    enabled: computed(() => !!user.value?.sub && (!!params.value.group_id || !!params.value.student_id)),
   })
 }

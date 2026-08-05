@@ -27,7 +27,7 @@ export function useGroupsQuery(params?: Ref<GroupsQueryParams> | ComputedRef<Gro
             student:students(id, first_name, last_name, phone, email)
           )
         `)
-        .eq('teacher_id', user.value!.id)
+        .eq('teacher_id', user.value!.sub)
         .order('created_at', { ascending: false })
 
       if (params?.value?.search) {
@@ -50,6 +50,6 @@ export function useGroupsQuery(params?: Ref<GroupsQueryParams> | ComputedRef<Gro
 
       return transformedData
     },
-    enabled: computed(() => !!user.value?.id),
+    enabled: computed(() => !!user.value?.sub),
   })
 }

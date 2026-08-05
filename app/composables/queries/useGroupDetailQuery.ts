@@ -23,13 +23,13 @@ export function useGroupDetailQuery(groupId: Ref<string>) {
           )
         `)
         .eq('id', groupId.value)
-        .eq('teacher_id', user.value!.id)
+        .eq('teacher_id', user.value!.sub)
         .single()
 
       if (error) throw error
 
       return data as GroupWithMembers
     },
-    enabled: computed(() => !!groupId.value && !!user.value?.id),
+    enabled: computed(() => !!groupId.value && !!user.value?.sub),
   })
 }

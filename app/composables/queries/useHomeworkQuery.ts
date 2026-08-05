@@ -13,7 +13,7 @@ export function useHomeworkQuery(params: Ref<HomeworkQueryParams>) {
       let query = supabase
         .from('homework')
         .select('*')
-        .eq('teacher_id', user.value!.id)
+        .eq('teacher_id', user.value!.sub)
         .order('due_date', { ascending: true, nullsFirst: false })
 
       if (group_id) query = query.eq('group_id', group_id)
@@ -25,6 +25,6 @@ export function useHomeworkQuery(params: Ref<HomeworkQueryParams>) {
 
       return data ?? []
     },
-    enabled: computed(() => !!user.value?.id && (!!params.value.group_id || !!params.value.student_id)),
+    enabled: computed(() => !!user.value?.sub && (!!params.value.group_id || !!params.value.student_id)),
   })
 }
