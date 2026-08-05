@@ -3,7 +3,7 @@ import { z } from 'zod'
 export const studentSchema = z.object({
   first_name: z.string().min(2, 'Мінімум 2 символи').max(100),
   last_name: z.string().min(2, 'Мінімум 2 символи').max(100),
-  phone: z.string().regex(/^\+?[0-9]{10,15}$/, 'Невірний формат телефону').optional(),
+  phone: z.string().regex(/^\+?[0-9]{10,15}$/, 'Невірний формат телефону').optional().or(z.literal('')),
   email: z.string().email('Невірний email').optional().or(z.literal('')),
   parent_contact: z.string().max(255).optional(),
   notes: z.string().max(2000).optional(),
