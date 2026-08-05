@@ -1,0 +1,27 @@
+import type { Database } from './supabase'
+
+export type Teacher = Database['public']['Tables']['teachers']['Row']
+export type Subscription = Database['public']['Tables']['subscriptions']['Row']
+export type SubscriptionPayment = Database['public']['Tables']['subscription_payments']['Row']
+export type Student = Database['public']['Tables']['students']['Row']
+export type Group = Database['public']['Tables']['groups']['Row']
+export type GroupStudent = Database['public']['Tables']['group_students']['Row']
+export type Lesson = Database['public']['Tables']['lessons']['Row']
+export type Homework = Database['public']['Tables']['homework']['Row']
+export type HomeworkStatusRow = Database['public']['Tables']['homework_statuses']['Row']
+
+export type TeacherInsert = Database['public']['Tables']['teachers']['Insert']
+export type StudentInsert = Database['public']['Tables']['students']['Insert']
+export type GroupInsert = Database['public']['Tables']['groups']['Insert']
+export type GroupStudentInsert = Database['public']['Tables']['group_students']['Insert']
+export type LessonInsert = Database['public']['Tables']['lessons']['Insert']
+export type HomeworkInsert = Database['public']['Tables']['homework']['Insert']
+export type HomeworkStatusInsert = Database['public']['Tables']['homework_statuses']['Insert']
+
+export type TeacherUpdate = Database['public']['Tables']['teachers']['Update']
+export type StudentUpdate = Database['public']['Tables']['students']['Update']
+export type GroupUpdate = Database['public']['Tables']['groups']['Update']
+export type GroupStudentUpdate = Database['public']['Tables']['group_students']['Update']
+export type LessonUpdate = Database['public']['Tables']['lessons']['Update']
+export type HomeworkUpdate = Database['public']['Tables']['homework']['Update']
+export type HomeworkStatusUpdate = Database['public']['Tables']['homework_statuses']['Update']
