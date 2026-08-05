@@ -1,6 +1,7 @@
 import type {
   StudentsQueryParams,
   HomeworkQueryParams,
+  ScheduleQueryParams,
 } from '~~/types'
 
 export const queryKeys = {
@@ -20,6 +21,8 @@ export const queryKeys = {
 
   schedule: {
     all: ['schedule'] as const,
+    lists: () => [...queryKeys.schedule.all, 'list'] as const,
+    list: (filters?: ScheduleQueryParams) => [...queryKeys.schedule.lists(), filters] as const,
     range: (from: string, to: string) => [...queryKeys.schedule.all, { from, to }] as const,
     byGroup: (groupId: string) => [...queryKeys.schedule.all, 'group', groupId] as const,
     byStudent: (studentId: string) => [...queryKeys.schedule.all, 'student', studentId] as const,

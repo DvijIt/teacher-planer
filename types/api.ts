@@ -20,6 +20,7 @@ export interface ScheduleQueryParams extends DateRangeParams {
   group_id?: string
   student_id?: string
   include_cancelled?: boolean
+  limit?: number
 }
 
 export interface HomeworkQueryParams extends PaginationParams {
