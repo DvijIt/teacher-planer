@@ -64,6 +64,16 @@ export interface CreateStudentPayload {
   notes?: string
 }
 
+export interface UpdateStudentPayload {
+  id: string
+  first_name?: string
+  last_name?: string
+  phone?: string | null
+  email?: string | null
+  parent_contact?: string | null
+  notes?: string | null
+}
+
 export interface CreateGroupPayload {
   name: string
   subject?: string

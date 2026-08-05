@@ -22,10 +22,12 @@ supabase db push
 ```
 
 - [ ] Виконати міграції з `specs/01-database-schema.md`
-      (`001_extensions_and_enums.sql` → `004_rls_policies.sql`)
+      (`001_extensions_and_enums.sql` → `005_grants.sql`)
 - [ ] Перевірити створення таблиць і тригерів (`handle_new_user`,
       `create_homework_statuses_for_group`)
 - [ ] Перевірити RLS-політики на всіх таблицях
+- [ ] Перевірити GRANT'и з `005_grants.sql` (`anon`/`authenticated`/
+      `service_role` на схему `public`) — без них PostgREST повертає `42501`
 
 ### Supabase Auth Configuration
 
