@@ -3,13 +3,17 @@ import type {
 } from './domain'
 import type { SubscriptionStatus } from './enums'
 
-export interface GroupStudentWithStudent extends GroupStudent {
+export type GroupMember = GroupStudent & {
   student: Student
 }
 
 export interface GroupWithMembers extends Group {
-  members: GroupStudentWithStudent[]
+  members?: GroupMember[]
+  member_count?: number
 }
+
+// Legacy alias for backward compatibility
+export type GroupStudentWithStudent = GroupMember
 
 export interface StudentWithGroups extends Student {
   groups: (GroupStudent & { group: Group })[]
