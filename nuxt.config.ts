@@ -11,6 +11,7 @@ export default defineNuxtConfig({
       include: [
         '@lucide/vue',
         '@tanstack/vue-query',
+        '@tanstack/vue-table',
         '@vee-validate/zod',
         '@vue/devtools-core',
         '@vue/devtools-kit',
@@ -30,6 +31,9 @@ export default defineNuxtConfig({
     '@peterbud/nuxt-query',
     '@nuxtjs/supabase',
     '@nuxtjs/color-mode',
+  ],
+  components: [
+    { path: '~/components/shared', prefix: '' }
   ],
   colorMode: {
     classPrefix: '',
