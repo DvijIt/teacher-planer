@@ -64,6 +64,10 @@ export interface CreateStudentPayload {
   notes?: string
 }
 
+export interface UpdateStudentPayload extends Partial<CreateStudentPayload> {
+  id: string
+}
+
 export interface CreateGroupPayload {
   name: string
   subject?: string
