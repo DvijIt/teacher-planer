@@ -1,5 +1,8 @@
+import { serverSupabaseServiceRole } from '#supabase/server'
+import type { Lesson } from '~~/types'
+
 export default defineEventHandler(async (event) => {
-  const body = await readBody(event)
+  const body = await readBody<{ lesson_id: string }>(event)
   const { lesson_id } = body
 
   if (!lesson_id) {
@@ -9,14 +12,14 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const supabase = serverSupabaseServiceRoleClient(event)
+  const supabase = serverSupabaseServiceRole
 
   // Fetch parent lesson
   const { data: parentLesson, error: fetchError } = await supabase
     .from('lessons')
     .select('*')
     .eq('id', lesson_id)
-    .single()
+    .single<Lesson>()
 
   if (fetchError) throw fetchError
   if (!parentLesson) {
@@ -31,19 +34,20 @@ export default defineEventHandler(async (event) => {
   }
 
   // Generate child lessons based on recurrence
-  const generated = []
+  const generated: string[] = []
   const startDate = new Date(parentLesson.start_time)
   const endDate = parentLesson.recurrence_end_date
     ? new Date(parentLesson.recurrence_end_date)
     : new Date(startDate.getTime() + 365 * 24 * 60 * 60 * 1000) // 1 year default
 
   let currentDate = new Date(startDate)
-  const increment = {
+  const recurrenceMap: Record<string, number> = {
     daily: 1,
     weekly: 7,
     biweekly: 14,
     monthly: 30,
-  }[parentLesson.recurrence] || 7
+  }
+  const increment = recurrenceMap[parentLesson.recurrence] || 7
 
   while (currentDate < endDate) {
     // Move to next occurrence

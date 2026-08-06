@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import LessonForm from '~/components/schedule/LessonForm.vue'
 import ScheduleCalendar from '~/components/schedule/ScheduleCalendar.vue'
-import type { LessonFormData, Lesson } from '~~/types'
+import type { Lesson, LessonFormData } from '~~/types'
 
 definePageMeta({ middleware: ['subscription'] })
 useHead({ title: 'Розклад' })
@@ -138,22 +138,18 @@ const closeForm = () => {
         <h2 class="text-lg font-bold mb-4">
           {{ editingLesson ? 'Редагувати заняття' : 'Нове заняття' }}
         </h2>
-        <LessonForm
-          :initial-data="editingLesson ? {
-            title: editingLesson.title ?? undefined,
-            group_id: editingLesson.group_id ?? undefined,
-            student_id: editingLesson.student_id ?? undefined,
-            start_time: editingLesson.start_time,
-            end_time: editingLesson.end_time,
-            location: editingLesson.location ?? undefined,
-            is_online: editingLesson.is_online,
-            recurrence: editingLesson.recurrence as any,
-            recurrence_end_date: editingLesson.recurrence_end_date ?? undefined,
-          } : undefined"
-          :is-submitting="!!(createMutation.isPending || updateMutation.isPending)"
-          @submit="onLessonSubmit"
-          @cancel="closeForm"
-        />
+        <LessonForm :initial-data="editingLesson ? {
+          title: editingLesson.title ?? undefined,
+          group_id: editingLesson.group_id ?? undefined,
+          student_id: editingLesson.student_id ?? undefined,
+          start_time: editingLesson.start_time,
+          end_time: editingLesson.end_time,
+          location: editingLesson.location ?? undefined,
+          is_online: editingLesson.is_online,
+          recurrence: editingLesson.recurrence,
+          recurrence_end_date: editingLesson.recurrence_end_date ?? undefined,
+        } : undefined" :is-submitting="!!(createMutation.isPending || updateMutation.isPending)"
+          @submit="onLessonSubmit" @cancel="closeForm" />
       </div>
     </div>
 
@@ -164,7 +160,7 @@ const closeForm = () => {
 
     <!-- Error state -->
     <div v-if="schedule.error" class="rounded-md bg-red-50 p-4 text-red-800 dark:bg-red-900 dark:text-red-200">
-      Помилка: {{ ((schedule.error as any)?.message) || 'Невідома помилка' }}
+      Помилка: {{ ((schedule.error.value)?.message) || 'Невідома помилка' }}
     </div>
   </div>
 </template>
