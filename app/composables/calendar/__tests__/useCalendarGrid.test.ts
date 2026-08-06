@@ -127,17 +127,17 @@ describe('useCalendarGrid', () => {
       expect(getDateString(columns.value[0]!.date)).toBe('2026-08-10')
     })
 
-    it('should re-evaluate when config is passed as a getter function', () => {
-      let weekStartDate = new Date('2026-08-03T00:00:00')
+    it('should re-evaluate when config is passed as a getter function (e.g. () => props.config)', () => {
+      const weekStartDate = ref(new Date('2026-08-03T00:00:00'))
       const { weekStart } = useCalendarGrid(() => ({
-        weekStartDate,
+        weekStartDate: weekStartDate.value,
         workHoursStart: 0,
         workHoursEnd: 24,
       }))
 
       expect(getDateString(weekStart.value)).toBe('2026-08-03')
 
-      weekStartDate = new Date('2026-08-17T00:00:00')
+      weekStartDate.value = new Date('2026-08-17T00:00:00')
 
       expect(getDateString(weekStart.value)).toBe('2026-08-17')
     })
