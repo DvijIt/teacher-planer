@@ -107,3 +107,86 @@ export function formatHour(hour: number): string {
 export function formatTime(hour: number, minute: number): string {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
 }
+
+/**
+ * Calculate the CSS Grid row where an event starts.
+ * Grid rows are 1-indexed (row 1 = midnight).
+ *
+ * For 15-minute slots:
+ * - 09:00 = 540 min from midnight = 36 slots (0-indexed) = row 37 (1-indexed)
+ * - 09:15 = 555 min from midnight = 37 slots (0-indexed) = row 38 (1-indexed)
+ *
+ * @param event The calendar event
+ * @param columns Array of DayColumns to find the event's date
+ * @param slotDuration Duration of each time slot in minutes (e.g., 15, 30, 60)
+ * @returns The 1-indexed grid row number where the event starts; 1 if date not found
+ */
+export function getGridRowStart(
+  event: CalendarEvent,
+  columns: Array<{ date: Date, slots: TimeSlot[] }>,
+  slotDuration: number,
+): number {
+  try {
+    // Extract the date string from event.start (ISO 8601 format)
+    const eventStartDate = new Date(event.start)
+    const eventDateString = getDateString(eventStartDate)
+
+    // Find the matching column
+    const column = columns.find(col => {
+      const colDateString = getDateString(col.date)
+      return colDateString === eventDateString
+    })
+
+    if (!column) {
+      return 1
+    }
+
+    // Extract hours and minutes from event start time
+    const hours = eventStartDate.getUTCHours()
+    const minutes = eventStartDate.getUTCMinutes()
+
+    // Calculate total minutes from midnight
+    const minutesFromMidnight = hours * 60 + minutes
+
+    // Calculate 0-indexed slot number
+    const slotIndex = Math.floor(minutesFromMidnight / slotDuration)
+
+    // Return 1-indexed row number
+    return slotIndex + 1
+  }
+  catch {
+    return 1
+  }
+}
+
+/**
+ * Calculate how many CSS Grid rows an event spans.
+ * Rounds up to handle partial slots.
+ *
+ * For 15-minute slots:
+ * - 1-hour event (60 min) = 4 rows
+ * - 15-min event (15 min) = 1 row
+ * - 30-min event (30 min) = 2 rows
+ *
+ * @param event The calendar event
+ * @param slotDuration Duration of each time slot in minutes (e.g., 15, 30, 60)
+ * @returns The number of rows the event spans
+ */
+export function getGridRowSpan(event: CalendarEvent, slotDuration: number): number {
+  try {
+    const eventStart = new Date(event.start)
+    const eventEnd = new Date(event.end)
+
+    // Calculate duration in milliseconds, then convert to minutes
+    const durationMs = eventEnd.getTime() - eventStart.getTime()
+    const durationMinutes = durationMs / 1000 / 60
+
+    // Calculate span: round up to handle partial slots
+    const span = Math.ceil(durationMinutes / slotDuration)
+
+    return span
+  }
+  catch {
+    return 0
+  }
+}
