@@ -165,7 +165,9 @@ describe('useGroupsQuery', () => {
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     })
 
-    expect(recentFirst[0].created_at).toBeGreaterThanOrEqual(recentFirst[1].created_at)
+    expect(new Date(recentFirst[0].created_at).getTime()).toBeGreaterThanOrEqual(
+      new Date(recentFirst[1].created_at).getTime(),
+    )
   })
 
   it('should filter by teacher_id (RLS constraint)', () => {
