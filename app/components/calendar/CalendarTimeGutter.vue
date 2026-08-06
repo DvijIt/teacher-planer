@@ -36,7 +36,7 @@ const hours = computed(() => {
       v-for="hour in hours"
       :key="`hour-${hour}`"
       class="border-b border-gray-200 px-2 py-1 text-center text-xs font-medium text-gray-600 dark:border-gray-700 dark:text-gray-400"
-      :style="{ height: `${slotHeightPx}px`, lineHeight: '1.25rem' }"
+      :style="{ height: `${slotHeightPx * 2}px`, lineHeight: '1.25rem' }"
     >
       {{ formatHour(hour) }}
     </div>

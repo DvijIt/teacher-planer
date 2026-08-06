@@ -31,7 +31,8 @@ describe('CalendarTimeGutter', () => {
       props: { slotHeightPx: 80 },
     })
     const hourDivs = wrapper.findAll('div[style*="height"]')
-    const slotDiv = hourDivs.find(div => div.attributes('style')?.includes('80px'))
+    // Each hour label should be slotHeightPx * 2 (spans 2 slots of 30 minutes)
+    const slotDiv = hourDivs.find(div => div.attributes('style')?.includes('160px'))
     expect(slotDiv).toBeDefined()
   })
 
