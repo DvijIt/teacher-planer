@@ -21,7 +21,7 @@ const weekStart = startOfWeek(props.startDate)
 
 const weekDays = Array.from({ length: 7 }).map((_, i) => {
   const date = addDays(weekStart, i)
-  return format(date, 'EEE d MMM')
+  return format(date, 'EEEEEE d MMM')
 })
 
 const getLessonsForCell = (dayOffset: number, hour: number) => {
