@@ -241,3 +241,61 @@ describe('useEventLayout', () => {
     expect(result[1].width).toBe(50)
   })
 })
+
+describe('useEventLayout — integration with mock data', () => {
+  it('should handle mock events 3 & 4 overlap (14:30–15:30 and 15:00–16:00 UTC)', () => {
+    const { events } = useCalendarEvents()
+    const result = useEventLayout(events.value)
+
+    // Find events 3 and 4 in result
+    const event3 = result.find(e => e.id === 'event-3')
+    const event4 = result.find(e => e.id === 'event-4')
+
+    expect(event3).toBeDefined()
+    expect(event4).toBeDefined()
+
+    // Both should be in a 2-column group
+    expect(event3!.totalColumns).toBe(2)
+    expect(event4!.totalColumns).toBe(2)
+
+    // They should be at columns 0 and 1
+    expect([event3!.column, event4!.column].sort()).toEqual([0, 1])
+
+    // Each should be 50% wide
+    expect(event3!.width).toBe(50)
+    expect(event4!.width).toBe(50)
+
+    // Left positions should be 0% and 50%
+    const lefts = [event3!.left, event4!.left].sort()
+    expect(lefts).toEqual([0, 50])
+  })
+
+  it('should handle mock events 1, 2, 5 as non-overlapping (100% width each)', () => {
+    const { events } = useCalendarEvents()
+    const result = useEventLayout(events.value)
+
+    // Find non-overlapping events
+    const event1 = result.find(e => e.id === 'event-1')
+    const event2 = result.find(e => e.id === 'event-2')
+    const event5 = result.find(e => e.id === 'event-5')
+
+    expect(event1).toBeDefined()
+    expect(event2).toBeDefined()
+    expect(event5).toBeDefined()
+
+    // Each should be alone in its group
+    expect(event1!.totalColumns).toBe(1)
+    expect(event2!.totalColumns).toBe(1)
+    expect(event5!.totalColumns).toBe(1)
+
+    // Each should be 100% wide
+    expect(event1!.width).toBe(100)
+    expect(event2!.width).toBe(100)
+    expect(event5!.width).toBe(100)
+
+    // Each should be at column 0 (alone)
+    expect(event1!.column).toBe(0)
+    expect(event2!.column).toBe(0)
+    expect(event5!.column).toBe(0)
+  })
+})
