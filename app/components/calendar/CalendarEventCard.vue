@@ -4,6 +4,7 @@ import type { PositionedEvent } from '~/types/calendar'
 
 interface Props {
   event: PositionedEvent
+  gridColumn: number // Day column where event belongs (1-indexed: 1 = Monday)
   gridRowStart: number // Grid row where event starts (1-indexed)
   gridRowSpan: number // How many rows event spans
 }
@@ -12,10 +13,20 @@ defineProps<Props>()
 </script>
 
 <template>
+  <!--
+    The card is absolutely positioned, but `gridColumn`/`gridRow` still apply:
+    for an abs-pos child of a positioned grid container, the assigned grid area
+    becomes the containing block. So `left`/`width` percentages resolve against
+    one day column, and top/bottom stretch the card over its row span.
+    Dropping `gridColumn` would make the containing block the entire 7-column
+    grid, which is what made every event span the whole week.
+  -->
   <div
     class="event-card"
     :data-color="event.color"
+    :data-day-column="gridColumn - 1"
     :style="{
+      gridColumn: `${gridColumn}`,
       gridRow: `${gridRowStart} / span ${gridRowSpan}`,
       left: `${event.left}%`,
       width: `${event.width}%`,
@@ -32,7 +43,10 @@ defineProps<Props>()
 <style scoped>
 .event-card {
   position: absolute;
+  /* top+bottom stretch the card across its grid-row span; with `top` alone the
+     card would collapse to content height and gridRowSpan would be inert. */
   top: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
   padding: 6px 8px;

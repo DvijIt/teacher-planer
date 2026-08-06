@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { CalendarGridConfig, PositionedEvent } from '~/types/calendar'
 import { useCalendarGrid } from '~/composables/calendar/useCalendarGrid'
 import { useCalendarEvents } from '~/composables/calendar/useCalendarEvents'
-import { getGridRowStart, getGridRowSpan } from '~/utils/calendar'
+import { getGridRowStart, getGridRowSpan, getEventDayColumn } from '~/utils/calendar'
 import CalendarTimeGutter from './CalendarTimeGutter.vue'
 import CalendarEventCard from './CalendarEventCard.vue'
 
@@ -17,11 +17,22 @@ interface Props {
    * Height of each slot in pixels (default 60)
    */
   slotHeightPx?: number
+  /**
+   * First hour of the working day, inclusive (default 0).
+   * Slots outside workHoursStart–workHoursEnd are shaded.
+   */
+  workHoursStart?: number
+  /**
+   * End hour of the working day, exclusive (default 24).
+   */
+  workHoursEnd?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
   slotDurationMinutes: 15,
   slotHeightPx: 60,
+  workHoursStart: 0,
+  workHoursEnd: 24,
 })
 
 const emit = defineEmits<{
@@ -31,6 +42,8 @@ const emit = defineEmits<{
 const config = computed<CalendarGridConfig>(() => ({
   weekStartDate: props.weekStartDate,
   slotDurationMinutes: props.slotDurationMinutes,
+  workHoursStart: props.workHoursStart,
+  workHoursEnd: props.workHoursEnd,
 }))
 
 const { columns, slotDuration } = useCalendarGrid(() => config.value)
@@ -47,16 +60,26 @@ const totalSlotHeight = computed(() => {
 
 const headerHeight = 48 // px, for day labels
 
+// Events are absolutely positioned inside the (position: relative) grid
+// container, so each card's containing block is the grid *area* it is placed
+// into. `dayColumn` pins that area to a single day; without it the card's
+// implicit area spans the full 7-column width and `width: 100%` smears the
+// event across the whole week.
+// Events outside the displayed week (dayColumn === -1) are dropped rather than
+// silently rendered in Monday's column.
 const positionedEvents = computed<PositionedEvent[]>(() => {
-  return events.value.map(event => ({
-    ...event,
-    column: 0,
-    totalColumns: 1,
-    top: 0,
-    height: 0,
-    left: 0,
-    width: 100,
-  }))
+  return events.value
+    .map(event => ({
+      ...event,
+      dayColumn: getEventDayColumn(event, columns.value),
+      column: 0,
+      totalColumns: 1,
+      top: 0,
+      height: 0,
+      left: 0,
+      width: 100,
+    }))
+    .filter(event => event.dayColumn >= 0)
 })
 
 const handleCellClick = (dayOffset: number, slotIndex: number) => {
@@ -127,6 +150,7 @@ const handleCellClick = (dayOffset: number, slotIndex: number) => {
           v-for="posEvent in positionedEvents"
           :key="posEvent.id"
           :event="posEvent"
+          :grid-column="posEvent.dayColumn + 1"
           :grid-row-start="getGridRowStart(posEvent, columns, slotDuration)"
           :grid-row-span="getGridRowSpan(posEvent, slotDuration)"
         />

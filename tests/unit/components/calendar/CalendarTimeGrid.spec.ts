@@ -9,7 +9,7 @@ vi.mock('~/components/calendar/CalendarEventCard.vue', () => ({
   default: {
     name: 'CalendarEventCard',
     template: '<div class="mock-event-card" :data-event-id="event.id"></div>',
-    props: ['event', 'gridRowStart', 'gridRowSpan'],
+    props: ['event', 'gridColumn', 'gridRowStart', 'gridRowSpan'],
   },
 }))
 
@@ -235,6 +235,90 @@ describe('CalendarTimeGrid - Phase 2 (Event Integration)', () => {
       expect(event5Card).toBeDefined()
       expect(event5Card!.props('gridRowStart')).toBe(45)
       expect(event5Card!.props('gridRowSpan')).toBe(4)
+    })
+  })
+
+  describe('event day-column placement', () => {
+    // Regression: positionedEvents used to hardcode column 0 and the card never
+    // set grid-column, so every event's containing block was the full 7-column
+    // grid and each event visually spanned the whole week.
+    it('places each event in the grid column of its own day', () => {
+      const wrapper = mount(CalendarTimeGrid, {
+        props: { weekStartDate, slotDurationMinutes: 15 },
+      })
+
+      const byId = new Map(
+        wrapper
+          .findAllComponents({ name: 'CalendarEventCard' })
+          .map(card => [card.props('event').id as string, card]),
+      )
+
+      // Week starts Mon 2026-08-03, so Thu 08-06 = column 4, Fri 08-07 = 5,
+      // Sat 08-08 = 6 (1-indexed grid columns).
+      expect(byId.get('event-1')!.props('gridColumn')).toBe(4)
+      expect(byId.get('event-2')!.props('gridColumn')).toBe(4)
+      expect(byId.get('event-3')!.props('gridColumn')).toBe(5)
+      expect(byId.get('event-4')!.props('gridColumn')).toBe(5)
+      expect(byId.get('event-5')!.props('gridColumn')).toBe(6)
+    })
+
+    it('gives every event a gridColumn within 1–7', () => {
+      const wrapper = mount(CalendarTimeGrid, {
+        props: { weekStartDate, slotDurationMinutes: 15 },
+      })
+
+      wrapper.findAllComponents({ name: 'CalendarEventCard' }).forEach((card) => {
+        const gridColumn = card.props('gridColumn') as number
+        expect(gridColumn).toBeGreaterThanOrEqual(1)
+        expect(gridColumn).toBeLessThanOrEqual(7)
+        expect(card.props('event').dayColumn).toBe(gridColumn - 1)
+      })
+    })
+
+    it('drops events that fall outside the displayed week', () => {
+      // Mock events all live in the 2026-08-03 week; a different week shows none.
+      const wrapper = mount(CalendarTimeGrid, {
+        props: { weekStartDate: new Date('2026-09-07'), slotDurationMinutes: 15 },
+      })
+
+      expect(wrapper.findAllComponents({ name: 'CalendarEventCard' })).toHaveLength(0)
+    })
+  })
+
+  describe('work hours shading', () => {
+    // Regression: the config built from individual props omitted
+    // workHoursStart/workHoursEnd, so `hour >= undefined` was always false and
+    // every slot was marked non-work — killing Phase 1's shading.
+    it('shades only slots outside workHoursStart–workHoursEnd', () => {
+      const wrapper = mount(CalendarTimeGrid, {
+        props: {
+          weekStartDate,
+          slotDurationMinutes: 60,
+          workHoursStart: 9,
+          workHoursEnd: 17,
+        },
+      })
+
+      const mondayCell = (slotIdx: number) =>
+        wrapper.find(`[data-day="0"][data-slot="${slotIdx}"]`)
+
+      // 60-min slots ⇒ slotIdx === hour.
+      expect(mondayCell(8).classes()).toContain('bg-gray-50') // 08:00, outside
+      expect(mondayCell(9).classes()).not.toContain('bg-gray-50') // 09:00, inside
+      expect(mondayCell(16).classes()).not.toContain('bg-gray-50') // 16:00, inside
+      expect(mondayCell(17).classes()).toContain('bg-gray-50') // 17:00, outside
+    })
+
+    it('treats the whole day as work hours by default (0–24)', () => {
+      const wrapper = mount(CalendarTimeGrid, {
+        props: { weekStartDate, slotDurationMinutes: 60 },
+      })
+
+      const shaded = wrapper
+        .findAll('[data-day]')
+        .filter(cell => cell.classes().includes('bg-gray-50'))
+
+      expect(shaded).toHaveLength(0)
     })
   })
 

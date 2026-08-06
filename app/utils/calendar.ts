@@ -36,6 +36,9 @@ export function getDateString(date: Date): string {
 /**
  * Format event start/end times as "HH:mm–HH:mm" (e.g., "09:00–10:30").
  * Assumes start and end are ISO 8601 strings.
+ *
+ * Timezone: renders in the **local** timezone, matching `getDateString` and
+ * `getGridRowStart` so the label on a card always agrees with the row it sits in.
  */
 export function formatEventTime(start: string, end: string): string {
   try {
@@ -109,12 +112,44 @@ export function formatTime(hour: number, minute: number): string {
 }
 
 /**
+ * Find the 0-based index of the day column an event belongs to.
+ *
+ * Timezone: the event's ISO instant is resolved to a **local** calendar date
+ * (via `getDateString`) and matched against the column dates, which
+ * `useCalendarGrid` also builds in local time. An event at
+ * "2026-08-06T23:00:00Z" therefore lands on 2026-08-07 in Europe/Kyiv — the
+ * same day the user sees on their own clock.
+ *
+ * @param event The calendar event
+ * @param columns Array of DayColumns for the displayed week
+ * @returns 0 (Monday) – 6 (Sunday), or -1 when the event is outside this week
+ */
+export function getEventDayColumn(
+  event: CalendarEvent,
+  columns: Array<{ date: Date }>,
+): number {
+  try {
+    const eventDateString = getDateString(new Date(event.start))
+    return columns.findIndex(col => getDateString(col.date) === eventDateString)
+  }
+  catch {
+    return -1
+  }
+}
+
+/**
  * Calculate the CSS Grid row where an event starts.
  * Grid rows are 1-indexed (row 1 = midnight).
  *
  * For 15-minute slots:
  * - 09:00 = 540 min from midnight = 36 slots (0-indexed) = row 37 (1-indexed)
  * - 09:15 = 555 min from midnight = 37 slots (0-indexed) = row 38 (1-indexed)
+ *
+ * Timezone: hours/minutes are read in the **local** timezone, consistent with
+ * `getDateString` (used for day matching) and `formatEventTime` (used for the
+ * card label). Reading UTC here while matching days locally would offset every
+ * event by the UTC offset — invisible under the test suite's pinned `TZ=UTC`,
+ * but wrong in e.g. Europe/Kyiv.
  *
  * @param event The calendar event
  * @param columns Array of DayColumns to find the event's date
@@ -127,23 +162,15 @@ export function getGridRowStart(
   slotDuration: number,
 ): number {
   try {
-    // Extract the date string from event.start (ISO 8601 format)
     const eventStartDate = new Date(event.start)
-    const eventDateString = getDateString(eventStartDate)
 
-    // Find the matching column
-    const column = columns.find(col => {
-      const colDateString = getDateString(col.date)
-      return colDateString === eventDateString
-    })
-
-    if (!column) {
+    if (getEventDayColumn(event, columns) === -1) {
       return 1
     }
 
-    // Extract hours and minutes from event start time
-    const hours = eventStartDate.getUTCHours()
-    const minutes = eventStartDate.getUTCMinutes()
+    // Extract hours and minutes from event start time (local timezone)
+    const hours = eventStartDate.getHours()
+    const minutes = eventStartDate.getMinutes()
 
     // Calculate total minutes from midnight
     const minutesFromMidnight = hours * 60 + minutes

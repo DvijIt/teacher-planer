@@ -31,13 +31,16 @@ export interface DayColumn {
 }
 
 export interface PositionedEvent extends CalendarEvent {
+  // Which day column of the week the event belongs to.
+  // 0 = Monday … 6 = Sunday (grid columns are `dayColumn + 1`, 1-indexed).
+  dayColumn: number
   // Added by overlap layout algorithm (Phase 3)
   column: number // 0-based index within overlapping group
   totalColumns: number // total columns in this group
   top: number // px offset from grid start
   height: number // px
-  left: number // % within day column
-  width: number // %
+  left: number // % within the day column (dayColumn), not the whole grid
+  width: number // % of the day column width
 }
 
 export interface CalendarGridConfig {

@@ -1,5 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { getGridRowStart, getGridRowSpan } from '~/utils/calendar'
+import { describe, it, expect, beforeEach, afterAll } from 'vitest'
+import {
+  getGridRowStart,
+  getGridRowSpan,
+  getEventDayColumn,
+  formatEventTime,
+} from '~/utils/calendar'
 import type { CalendarEvent, DayColumn, TimeSlot } from '~/types/calendar'
 
 describe('Grid Positioning Utilities', () => {
@@ -117,6 +122,24 @@ describe('Grid Positioning Utilities', () => {
     })
   })
 
+  describe('getEventDayColumn', () => {
+    it('returns the 0-based index of the matching day column', () => {
+      // columns[] starts Monday 2026-08-03; the event is on Thursday 08-06.
+      expect(getEventDayColumn(event, columns)).toBe(3)
+    })
+
+    it('returns -1 for an event outside the displayed week', () => {
+      event.start = '2026-07-01T09:00:00Z'
+      event.end = '2026-07-01T10:00:00Z'
+      expect(getEventDayColumn(event, columns)).toBe(-1)
+    })
+
+    it('returns -1 for an unparseable date', () => {
+      event.start = 'not-a-date'
+      expect(getEventDayColumn(event, columns)).toBe(-1)
+    })
+  })
+
   describe('getGridRowSpan', () => {
     it('should return 4 for 1-hour event with 15-min slots', () => {
       event.start = '2026-08-06T09:00:00Z'
@@ -205,5 +228,80 @@ describe('Grid Positioning Utilities', () => {
       const span = getGridRowSpan(event, 15)
       expect(span).toBe(0)
     })
+  })
+})
+
+/**
+ * The suite pins TZ=UTC (vitest.config.ts), which hides any UTC-vs-local
+ * inconsistency: getUTCHours() and getHours() agree there. These tests flip the
+ * process timezone so the day-matching (local, via getDateString), the row math
+ * and the card label are forced to agree in an offset timezone too.
+ */
+describe('Grid positioning in a non-UTC timezone (Europe/Kyiv, UTC+3)', () => {
+  const originalTZ = process.env.TZ
+
+  const buildColumns = (): DayColumn[] => {
+    const cols: DayColumn[] = []
+    for (let i = 0; i < 7; i++) {
+      // Local midnight, so the column's calendar date is unambiguous.
+      const date = new Date(2026, 7, 3 + i, 0, 0, 0)
+      cols.push({
+        date,
+        label: `Day ${i}`,
+        dayOfWeek: i,
+        isToday: false,
+        slots: [],
+      })
+    }
+    return cols
+  }
+
+  beforeEach(() => {
+    process.env.TZ = 'Europe/Kyiv'
+  })
+
+  afterAll(() => {
+    process.env.TZ = originalTZ
+  })
+
+  it('places a 09:00Z event in the 12:00 local row, matching its label', () => {
+    const columns = buildColumns()
+    const event: CalendarEvent = {
+      id: '1',
+      title: 'Kyiv Event',
+      start: '2026-08-06T09:00:00Z', // 12:00 in Kyiv
+      end: '2026-08-06T10:00:00Z', // 13:00 in Kyiv
+    }
+
+    // The label the user reads and the row the card occupies must agree.
+    expect(formatEventTime(event.start, event.end)).toBe('12:00–13:00')
+    // 12:00 = 720 min from midnight = 48 slots (15-min) = row 49 (1-indexed).
+    expect(getGridRowStart(event, columns, 15)).toBe(49)
+  })
+
+  it('assigns the local calendar day when UTC and local dates differ', () => {
+    const columns = buildColumns()
+    const event: CalendarEvent = {
+      id: '2',
+      title: 'Late Event',
+      start: '2026-08-06T22:00:00Z', // 2026-08-07 01:00 in Kyiv
+      end: '2026-08-06T23:00:00Z',
+    }
+
+    // Friday 2026-08-07 is index 4 in a week starting Monday 2026-08-03.
+    expect(getEventDayColumn(event, columns)).toBe(4)
+    // 01:00 local = 60 min = 4 slots (15-min) = row 5.
+    expect(getGridRowStart(event, columns, 15)).toBe(5)
+    expect(formatEventTime(event.start, event.end)).toBe('01:00–02:00')
+  })
+
+  it('keeps row span timezone-independent (duration only)', () => {
+    const event: CalendarEvent = {
+      id: '3',
+      title: 'Span',
+      start: '2026-08-06T09:00:00Z',
+      end: '2026-08-06T10:30:00Z',
+    }
+    expect(getGridRowSpan(event, 15)).toBe(6)
   })
 })

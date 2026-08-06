@@ -10,6 +10,7 @@ const createMockEvent = (overrides?: Partial<PositionedEvent>): PositionedEvent 
   end: '2026-08-06T15:00:00Z',
   color: 'blue',
   location: undefined,
+  dayColumn: 3,
   column: 0,
   totalColumns: 1,
   top: 0,
@@ -25,6 +26,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 2,
       },
@@ -41,6 +43,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 2,
       },
@@ -54,6 +57,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 2,
       },
@@ -68,6 +72,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 2,
       },
@@ -81,6 +86,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 5,
         gridRowSpan: 3,
       },
@@ -94,11 +100,30 @@ describe('CalendarEventCard', () => {
     expect(style).toContain('span 3')
   })
 
+  it('pins the card to a single day column via grid-column', () => {
+    // Regression: without grid-column the card's containing block is the whole
+    // 7-column grid, so `width: 100%` smears the event across the entire week.
+    const event = createMockEvent()
+    const wrapper = mount(CalendarEventCard, {
+      props: {
+        event,
+        gridColumn: 3, // Wednesday
+        gridRowStart: 5,
+        gridRowSpan: 3,
+      },
+    })
+
+    const cardElement = wrapper.find('.event-card')
+    expect(cardElement.element.getAttribute('style')).toContain('grid-column: 3')
+    expect(cardElement.attributes('data-day-column')).toBe('2')
+  })
+
   it('applies data-color attribute for color', () => {
     const event = createMockEvent({ color: 'green' })
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 2,
       },
@@ -116,6 +141,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 2,
       },
@@ -133,6 +159,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -146,6 +173,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -159,6 +187,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -172,6 +201,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -185,6 +215,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -198,6 +229,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -211,6 +243,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -224,6 +257,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -237,6 +271,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -250,6 +285,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -263,6 +299,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -286,10 +323,10 @@ describe('CalendarEventCard', () => {
     })
 
     const wrapper1 = mount(CalendarEventCard, {
-      props: { event: event1, gridRowStart: 1, gridRowSpan: 1 },
+      props: { event: event1, gridColumn: 4, gridRowStart: 1, gridRowSpan: 1 },
     })
     const wrapper2 = mount(CalendarEventCard, {
-      props: { event: event2, gridRowStart: 1, gridRowSpan: 1 },
+      props: { event: event2, gridColumn: 4, gridRowStart: 1, gridRowSpan: 1 },
     })
 
     expect(wrapper1.text()).toContain('Event 1')
@@ -304,6 +341,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -319,6 +357,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 1,
         gridRowSpan: 1,
       },
@@ -333,6 +372,7 @@ describe('CalendarEventCard', () => {
     const wrapper = mount(CalendarEventCard, {
       props: {
         event,
+        gridColumn: 4,
         gridRowStart: 10,
         gridRowSpan: 8, // 4 hours with 30-min slots
       },
