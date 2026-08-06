@@ -63,18 +63,17 @@ const handleCellClick = (dayOffset: number, slotIndex: number) => {
 
       <!-- Grid: time slots -->
       <!--
-        grid-auto-flow: column + explicit gridTemplateRows makes CSS Grid
-        place items down each column (48 rows) before wrapping to the next
-        explicit column (7 day columns from gridTemplateColumns). This must
-        match the slot-major (outer slots, inner days) loop order below, or
-        cells end up under the wrong day.
+        Slot-major DOM order (outer loop: slots, inner loop: days) with
+        default grid-auto-flow: row and explicit gridTemplateRows creates
+        the correct layout: each day column fills top-to-bottom with time slots.
+        DOM index i = slotIdx*7 + dayIdx places naturally in row flow:
+        col = i % 7 = dayIdx, row = floor(i/7) = slotIdx.
       -->
       <div
         class="grid gap-0"
         :style="{
           gridTemplateColumns: `repeat(7, 1fr)`,
           gridTemplateRows: `repeat(${slotsPerDay}, ${slotHeightPx}px)`,
-          gridAutoFlow: 'column',
         }"
       >
         <template v-for="(slot, slotIdx) in columns[0]?.slots ?? []" :key="`slot-${slotIdx}`">

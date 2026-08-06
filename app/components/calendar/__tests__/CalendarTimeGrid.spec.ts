@@ -51,8 +51,7 @@ describe('CalendarTimeGrid', () => {
     })
     // Vue serializes the `gridTemplateRows` style binding to kebab-case
     // (`grid-template-rows`) in the rendered DOM attribute. Row height must
-    // be explicit (not gridAutoRows) because grid-auto-flow: column relies
-    // on a bounded row count to know when to wrap into the next day column.
+    // be explicit to define the grid and enable proper slot placement.
     const gridDiv = wrapper.find('[style*="grid-template-rows"]')
     expect(gridDiv.attributes('style')).toContain('80px')
   })
@@ -70,7 +69,8 @@ describe('CalendarTimeGrid', () => {
     expect(wedCell.element).not.toBe(monCell.element)
 
     // DOM order must be slot-major: all 7 days for slot 0 emitted before
-    // any cell for slot 1 (grid-auto-flow: column requires this order).
+    // any cell for slot 1. With default grid-auto-flow: row and slot-major
+    // loop order, each day column fills top-to-bottom with slots.
     const allCells = wrapper.findAll('[data-slot]')
     const first7 = allCells.slice(0, 7).map(c => c.attributes('data-slot'))
     expect(first7).toEqual(['0', '0', '0', '0', '0', '0', '0'])
