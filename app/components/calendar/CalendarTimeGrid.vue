@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { CalendarGridConfig, PositionedEvent } from '~/types/calendar'
-import { useCalendarGrid } from '~/composables/calendar/useCalendarGrid'
 import { useCalendarEvents } from '~/composables/calendar/useCalendarEvents'
-import { getGridRowStart, getGridRowSpan, getEventDayColumn } from '~/utils/calendar'
-import CalendarTimeGutter from './CalendarTimeGutter.vue'
+import { useCalendarGrid } from '~/composables/calendar/useCalendarGrid'
+import type { CalendarGridConfig } from '~/types/calendar'
+import { getGridRowSpan, getGridRowStart } from '~/utils/calendar'
 import CalendarEventCard from './CalendarEventCard.vue'
+import CalendarTimeGutter from './CalendarTimeGutter.vue'
 
 interface Props {
   weekStartDate: Date
@@ -67,20 +67,30 @@ const headerHeight = 48 // px, for day labels
 // event across the whole week.
 // Events outside the displayed week (dayColumn === -1) are dropped rather than
 // silently rendered in Monday's column.
-const positionedEvents = computed<PositionedEvent[]>(() => {
-  return events.value
+// const positionedEvents = computed<PositionedEvent[]>(() => {
+//   return events.value
+//     .map(event => ({
+//       ...event,
+//       dayColumn: getEventDayColumn(event, columns.value),
+//       column: 0,
+//       totalColumns: 1,
+//       top: 0,
+//       height: 0,
+//       left: 0,
+//       width: 100,
+//     }))
+//     .filter(event => event.dayColumn >= 0)
+// })
+const positionedEvents = computed(() => {
+  const layout = useEventLayout(events.value)
+  return layout
     .map(event => ({
       ...event,
       dayColumn: getEventDayColumn(event, columns.value),
-      column: 0,
-      totalColumns: 1,
-      top: 0,
-      height: 0,
-      left: 0,
-      width: 100,
     }))
     .filter(event => event.dayColumn >= 0)
 })
+
 
 const handleCellClick = (dayOffset: number, slotIndex: number) => {
   emit('cellClick', { dayOffset, slotIndex })
@@ -97,18 +107,13 @@ const handleCellClick = (dayOffset: number, slotIndex: number) => {
       <!-- Header: day labels (sticky top) -->
       <div
         class="sticky top-0 z-10 grid gap-0 border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900"
-        :style="{ gridTemplateColumns: `repeat(7, 1fr)`, borderRightWidth: '1px' }"
-      >
-        <div
-          v-for="(column, dayIdx) in columns"
-          :key="`day-header-${dayIdx}`"
+        :style="{ gridTemplateColumns: `repeat(7, 1fr)`, borderRightWidth: '1px' }">
+        <div v-for="(column, dayIdx) in columns" :key="`day-header-${dayIdx}`"
           class="flex items-center justify-center border-r border-gray-200 px-2 py-3 text-center text-sm font-medium dark:border-gray-700"
           :class="[
             'text-gray-700 dark:text-gray-300',
             column.isToday && 'bg-blue-50 dark:bg-blue-900/20 font-semibold text-blue-600 dark:text-blue-400',
-          ]"
-          :style="{ minHeight: `${headerHeight}px` }"
-        >
+          ]" :style="{ minHeight: `${headerHeight}px` }">
           {{ column.label }}
         </div>
       </div>
@@ -121,39 +126,25 @@ const handleCellClick = (dayOffset: number, slotIndex: number) => {
         DOM index i = slotIdx*7 + dayIdx places naturally in row flow:
         col = i % 7 = dayIdx, row = floor(i/7) = slotIdx.
       -->
-      <div
-        class="relative grid gap-0"
-        :style="{
-          gridTemplateColumns: `repeat(7, 1fr)`,
-          gridTemplateRows: `repeat(${slotsPerDay}, ${slotHeightPx}px)`,
-        }"
-      >
+      <div class="relative grid gap-0" :style="{
+        gridTemplateColumns: `repeat(7, 1fr)`,
+        gridTemplateRows: `repeat(${slotsPerDay}, ${slotHeightPx}px)`,
+      }">
         <template v-for="(slot, slotIdx) in columns[0]?.slots ?? []" :key="`slot-${slotIdx}`">
-          <div
-            v-for="(column, dayIdx) in columns"
-            :key="`slot-${slotIdx}-day-${dayIdx}`"
+          <div v-for="(column, dayIdx) in columns" :key="`slot-${slotIdx}-day-${dayIdx}`"
             class="border-b border-r border-gray-200 p-1 dark:border-gray-700 dark:bg-gray-950 hover:bg-gray-50 dark:hover:bg-gray-800"
             :class="[
               !column.slots[slotIdx]?.isWorkHour && 'bg-gray-50 dark:bg-gray-900/50',
               column.isToday && 'bg-blue-50/50 dark:bg-blue-900/10',
-            ]"
-            :data-day="dayIdx"
-            :data-slot="slotIdx"
-            @click="handleCellClick(dayIdx, slotIdx)"
-          >
+            ]" :data-day="dayIdx" :data-slot="slotIdx" @click="handleCellClick(dayIdx, slotIdx)">
             <!-- Slot content will be populated by events in Phase 2 -->
           </div>
         </template>
 
         <!-- Event cards (rendered on top of grid) -->
-        <CalendarEventCard
-          v-for="posEvent in positionedEvents"
-          :key="posEvent.id"
-          :event="posEvent"
-          :grid-column="posEvent.dayColumn + 1"
-          :grid-row-start="getGridRowStart(posEvent, columns, slotDuration)"
-          :grid-row-span="getGridRowSpan(posEvent, slotDuration)"
-        />
+        <CalendarEventCard v-for="event in positionedEvents" :key="event.id" :event="event"
+          :grid-column="event.dayColumn + 1" :grid-row-start="getGridRowStart(event, columns, slotDuration)"
+          :grid-row-span="getGridRowSpan(event, slotDuration)" />
       </div>
     </div>
   </div>
