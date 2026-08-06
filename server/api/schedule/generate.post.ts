@@ -1,4 +1,4 @@
-import { serverSupabaseServiceRole } from '#supabase/server'
+import { useServerSupabase } from '../../utils/supabase'
 import type { Lesson } from '~~/types'
 
 export default defineEventHandler(async (event) => {
@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const supabase = serverSupabaseServiceRole
+  const supabase = useServerSupabase(event)
 
   // Fetch parent lesson
   const { data: parentLesson, error: fetchError } = await supabase
