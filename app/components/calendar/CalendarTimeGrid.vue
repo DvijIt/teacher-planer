@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { CalendarGridConfig } from '~/types/calendar'
+import type { CalendarGridConfig, PositionedEvent } from '~/types/calendar'
 import { useCalendarGrid } from '~/composables/calendar/useCalendarGrid'
+import { useCalendarEvents } from '~/composables/calendar/useCalendarEvents'
+import { getGridRowStart, getGridRowSpan } from '~/utils/calendar'
 import CalendarTimeGutter from './CalendarTimeGutter.vue'
+import CalendarEventCard from './CalendarEventCard.vue'
 
 interface Props {
-  config: CalendarGridConfig
+  weekStartDate: Date
   /**
-   * Height of each 30-min slot in pixels (default 60)
+   * Duration of each time slot in minutes (default 15)
+   */
+  slotDurationMinutes?: number
+  /**
+   * Height of each slot in pixels (default 60)
    */
   slotHeightPx?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  slotDurationMinutes: 15,
   slotHeightPx: 60,
 })
 
@@ -20,15 +28,36 @@ const emit = defineEmits<{
   cellClick: [{ dayOffset: number; slotIndex: number }]
 }>()
 
-const { columns, weekStart } = useCalendarGrid(() => props.config)
+const config = computed<CalendarGridConfig>(() => ({
+  weekStartDate: props.weekStartDate,
+  slotDurationMinutes: props.slotDurationMinutes,
+}))
 
-const slotsPerDay = 48 // 24 hours × 2 (30-min intervals)
+const { columns, slotDuration } = useCalendarGrid(() => config.value)
+const { events } = useCalendarEvents()
+
+const slotsPerDay = computed(() => {
+  const duration = slotDuration.value
+  return Math.ceil((24 * 60) / duration)
+})
 
 const totalSlotHeight = computed(() => {
-  return slotsPerDay * props.slotHeightPx
+  return slotsPerDay.value * props.slotHeightPx
 })
 
 const headerHeight = 48 // px, for day labels
+
+const positionedEvents = computed<PositionedEvent[]>(() => {
+  return events.value.map(event => ({
+    ...event,
+    column: 0,
+    totalColumns: 1,
+    top: 0,
+    height: 0,
+    left: 0,
+    width: 100,
+  }))
+})
 
 const handleCellClick = (dayOffset: number, slotIndex: number) => {
   emit('cellClick', { dayOffset, slotIndex })
@@ -70,7 +99,7 @@ const handleCellClick = (dayOffset: number, slotIndex: number) => {
         col = i % 7 = dayIdx, row = floor(i/7) = slotIdx.
       -->
       <div
-        class="grid gap-0"
+        class="relative grid gap-0"
         :style="{
           gridTemplateColumns: `repeat(7, 1fr)`,
           gridTemplateRows: `repeat(${slotsPerDay}, ${slotHeightPx}px)`,
@@ -92,6 +121,15 @@ const handleCellClick = (dayOffset: number, slotIndex: number) => {
             <!-- Slot content will be populated by events in Phase 2 -->
           </div>
         </template>
+
+        <!-- Event cards (rendered on top of grid) -->
+        <CalendarEventCard
+          v-for="posEvent in positionedEvents"
+          :key="posEvent.id"
+          :event="posEvent"
+          :grid-row-start="getGridRowStart(posEvent, columns, slotDuration)"
+          :grid-row-span="getGridRowSpan(posEvent, slotDuration)"
+        />
       </div>
     </div>
   </div>

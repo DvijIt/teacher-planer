@@ -1,26 +1,20 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import CalendarTimeGrid from '../CalendarTimeGrid.vue'
-import type { CalendarGridConfig } from '~/types/calendar'
 
-describe('CalendarTimeGrid', () => {
-  const baseConfig: CalendarGridConfig = {
-    weekStartDate: new Date('2026-08-04T00:00:00'), // Monday
-    workHoursStart: 0,
-    workHoursEnd: 24,
-    slotDurationMinutes: 30,
-  }
+describe('CalendarTimeGrid - Phase 1 (Grid Foundation)', () => {
+  const weekStartDate = new Date('2026-08-03T00:00:00') // Monday
 
   it('should render grid container', () => {
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config: baseConfig },
+      props: { weekStartDate, slotDurationMinutes: 30 },
     })
     expect(wrapper.find('.flex').exists()).toBe(true)
   })
 
   it('should render 7 day header columns', () => {
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config: baseConfig },
+      props: { weekStartDate, slotDurationMinutes: 30 },
     })
     const headers = wrapper.findAll('[class*="text-center"][class*="font-medium"]')
     // 7 day headers
@@ -29,7 +23,7 @@ describe('CalendarTimeGrid', () => {
 
   it('should render all time slots (7 days × 48 slots)', () => {
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config: baseConfig },
+      props: { weekStartDate, slotDurationMinutes: 30 },
     })
     const slots = wrapper.findAll('[data-slot]')
     expect(slots).toHaveLength(7 * 48)
@@ -37,7 +31,7 @@ describe('CalendarTimeGrid', () => {
 
   it('should emit cellClick event on slot click', async () => {
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config: baseConfig },
+      props: { weekStartDate, slotDurationMinutes: 30 },
     })
     const firstSlot = wrapper.find('[data-day="0"][data-slot="0"]')
     await firstSlot.trigger('click')
@@ -48,7 +42,7 @@ describe('CalendarTimeGrid', () => {
 
   it('should apply custom slotHeightPx', () => {
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config: baseConfig, slotHeightPx: 80 },
+      props: { weekStartDate, slotDurationMinutes: 30, slotHeightPx: 80 },
     })
     // Vue serializes the `gridTemplateRows` style binding to kebab-case
     // (`grid-template-rows`) in the rendered DOM attribute. Row height must
@@ -59,7 +53,7 @@ describe('CalendarTimeGrid', () => {
 
   it('should place cells under the correct day column (slot-major DOM order)', () => {
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config: baseConfig },
+      props: { weekStartDate, slotDurationMinutes: 30 },
     })
     // Cell for slot 5 on Wednesday (dayIdx=2) must exist and be distinct
     // from slot 5 on Monday (dayIdx=0).
@@ -81,13 +75,8 @@ describe('CalendarTimeGrid', () => {
 
   it('should highlight today column', () => {
     const today = new Date()
-    const config: CalendarGridConfig = {
-      weekStartDate: new Date(today),
-      workHoursStart: 0,
-      workHoursEnd: 24,
-    }
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config },
+      props: { weekStartDate: today, slotDurationMinutes: 30 },
     })
     const todayHeader = wrapper.find('[class*="blue-600"]')
     if (todayHeader.exists()) {
@@ -97,7 +86,7 @@ describe('CalendarTimeGrid', () => {
 
   it('should have dark mode support', () => {
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config: baseConfig },
+      props: { weekStartDate, slotDurationMinutes: 30 },
     })
     const gridDiv = wrapper.find('[class*="dark:bg-gray-950"]')
     expect(gridDiv.classes()).toContain('dark:bg-gray-950')
@@ -105,7 +94,7 @@ describe('CalendarTimeGrid', () => {
 
   it('should have sticky headers', () => {
     const wrapper = mount(CalendarTimeGrid, {
-      props: { config: baseConfig },
+      props: { weekStartDate, slotDurationMinutes: 30 },
     })
     const header = wrapper.find('[class*="sticky"][class*="top-0"]')
     expect(header.exists()).toBe(true)
