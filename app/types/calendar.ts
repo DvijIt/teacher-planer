@@ -16,7 +16,7 @@ export interface CalendarEvent {
 
 export interface TimeSlot {
   hour: number // 0–23
-  minute: number // 0, 30
+  minute: number // 0, 15, 30, 45, ... (depends on slotDurationMinutes, default 15)
   time: string // "14:30"
   dateString: string // "2026-08-06"
   isWorkHour: boolean // true if within workHoursStart–workHoursEnd
@@ -27,7 +27,7 @@ export interface DayColumn {
   label: string // "Wed 6 Aug"
   dayOfWeek: number // 0 (Sun)–6 (Sat)
   isToday: boolean
-  slots: TimeSlot[] // all 30-min slots for this day
+  slots: TimeSlot[] // all slots for this day (configurable duration, default 15-min)
 }
 
 export interface PositionedEvent extends CalendarEvent {
