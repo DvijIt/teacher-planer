@@ -18,24 +18,28 @@ export const groupSchema = z.object({
 })
 export type GroupFormData = z.infer<typeof groupSchema>
 
-export const lessonSchema = z.object({
-  group_id: z.string().uuid().optional(),
-  student_id: z.string().uuid().optional(),
-  title: z.string().max(300).optional(),
-  start_time: z.string(),
-  end_time: z.string(),
-  location: z.string().max(500).optional(),
+export const LessonFormSchema = z.object({
+  title: z.string().max(300, 'Тема не може перевищувати 300 символів').optional(),
+
+  // XOR: group_id OR student_id
+  group_id: z.string().uuid('Invalid group ID').nullable().optional(),
+  student_id: z.string().uuid('Invalid student ID').nullable().optional(),
+
+  start_time: z.string().datetime('Invalid start time').or(z.date()),
+  end_time: z.string().datetime('Invalid end time').or(z.date()),
+
+  location: z.string().max(500, 'Локація не може перевищувати 500 символів').optional().nullable(),
   is_online: z.boolean().default(true),
+
   recurrence: z.enum(['none', 'daily', 'weekly', 'biweekly', 'monthly']).default('none'),
-  recurrence_end_date: z.string().optional(),
-}).refine((data) => Boolean(data.group_id) !== Boolean(data.student_id), {
-  message: 'Оберіть або групу, або учня',
-  path: ['group_id'],
-}).refine((data) => new Date(data.end_time) > new Date(data.start_time), {
-  message: 'Час закінчення має бути після початку',
-  path: ['end_time'],
+  recurrence_end_date: z.string().date().optional().nullable(),
 })
-export type LessonFormData = z.infer<typeof lessonSchema>
+
+export type LessonFormData = z.infer<typeof LessonFormSchema>
+
+export type CreateLessonPayload = LessonFormData & {
+  teacher_id?: string // set by mutation
+}
 
 export const homeworkSchema = z.object({
   group_id: z.string().uuid().optional(),
