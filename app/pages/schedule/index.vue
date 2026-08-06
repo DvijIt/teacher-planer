@@ -1,11 +1,140 @@
 <script setup lang="ts">
-definePageMeta({ middleware: ['auth', 'subscription'] })
+import { toast } from 'vue-sonner'
+import LessonForm from '~/components/schedule/LessonForm.vue'
+import ScheduleCalendar from '~/components/schedule/ScheduleCalendar.vue'
+import type { LessonFormData } from '~~/types'
+
+definePageMeta({ middleware: ['subscription'] })
 useHead({ title: 'Розклад' })
+
+const filterGroupId = ref('')
+const filterStudentId = ref('')
+const showLessonForm = ref(false)
+const editingLesson = ref(null)
+const formDate = ref<Date>(new Date())
+
+const groups = useGroupsQuery(ref({}))
+const students = useStudentsQuery(ref({}))
+
+const dateRange = {
+  from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+  to: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+}
+
+const schedule = useScheduleQuery(ref({
+  ...dateRange,
+  group_id: filterGroupId.value || undefined,
+  student_id: filterStudentId.value || undefined,
+  limit: 500,
+}))
+
+const createMutation = useCreateLessonMutation()
+const updateMutation = useUpdateLessonMutation()
+const cancelMutation = useCancelLessonMutation()
+
+const filteredLessons = computed(() => {
+  let lessons = schedule.data.value ?? []
+  if (filterGroupId.value) {
+    lessons = lessons.filter(l => l.group_id === filterGroupId.value)
+  }
+  if (filterStudentId.value) {
+    lessons = lessons.filter(l => l.student_id === filterStudentId.value)
+  }
+  return lessons
+})
+
+const onCreateLesson = ({ date }: { date: Date }) => {
+  formDate.value = date
+  editingLesson.value = null
+  showLessonForm.value = true
+}
+
+const onEditLesson = (lesson: any) => {
+  editingLesson.value = lesson
+  showLessonForm.value = true
+}
+
+const onLessonSubmit = async (formData: LessonFormData) => {
+  try {
+    if (editingLesson.value) {
+      await updateMutation.mutateAsync({
+        id: editingLesson.value.id,
+        ...formData,
+      })
+      toast.success('Заняття оновлено')
+    } else {
+      await createMutation.mutateAsync(formData)
+      toast.success('Заняття створено')
+    }
+    closeForm()
+  } catch (err: any) {
+    toast.error(err.message || 'Помилка при збереженні')
+  }
+}
+
+const closeForm = () => {
+  showLessonForm.value = false
+  editingLesson.value = null
+}
 </script>
 
 <template>
-  <div class="space-y-4">
-    <h1 class="text-2xl font-bold">Розклад</h1>
-    <p class="text-muted-foreground">Реалізація — specs/12-tasks-roadmap.md, Фаза 1.6.</p>
+  <div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-3xl font-bold">Розклад</h1>
+      <button @click="showLessonForm = true"
+        class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        + Нове заняття
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex gap-4">
+      <div class="flex-1">
+        <label class="block text-sm font-medium mb-1">Група</label>
+        <select v-model="filterGroupId"
+          class="w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800">
+          <option value="">Всі групи</option>
+          <option v-for="group in groups" :key="group.id" :value="group.id">
+            {{ group.name }}
+          </option>
+        </select>
+      </div>
+      <div class="flex-1">
+        <label class="block text-sm font-medium mb-1">Учень</label>
+        <select v-model="filterStudentId"
+          class="w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800">
+          <option value="">Всі учні</option>
+          <option v-for="student in students" :key="student.id" :value="student.id">
+            {{ student.first_name }} {{ student.last_name }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <ScheduleCalendar :lessons="filteredLessons" :groups="groups" @create-lesson="onCreateLesson"
+      @edit-lesson="onEditLesson" />
+
+    <!-- Lesson Form Dialog -->
+    <div v-if="showLessonForm" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg p-6 w-full max-w-2xl dark:bg-gray-900 max-h-[90vh] overflow-y-auto">
+        <h2 class="text-lg font-bold mb-4">
+          {{ editingLesson ? 'Редагувати заняття' : 'Нове заняття' }}
+        </h2>
+        <LessonForm :initial-data="editingLesson" :is-submitting="createMutation.isPending || updateMutation.isPending"
+          @submit="onLessonSubmit" @cancel="closeForm" />
+      </div>
+    </div>
+
+    <!-- Loading state -->
+    <div v-if="schedule.isPending" class="text-center py-8 text-gray-500">
+      Завантаження розкладу...
+    </div>
+
+    <!-- Error state -->
+    <div v-if="schedule.error" class="rounded-md bg-red-50 p-4 text-red-800 dark:bg-red-900 dark:text-red-200">
+      Помилка: {{ schedule.error.message }}
+    </div>
   </div>
 </template>
