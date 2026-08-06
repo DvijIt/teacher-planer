@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { addDays, format, getDay } from 'date-fns'
 import type { CalendarGridConfig, DayColumn, TimeSlot } from '~/types/calendar'
 import {
@@ -11,7 +11,7 @@ import {
 /**
  * Generate a calendar grid for a given week.
  *
- * @param config - Calendar grid configuration
+ * @param config - Calendar grid configuration (accepts plain object, ref, or getter)
  * @returns Grid state with columns, slots, and week boundaries
  *
  * @example
@@ -21,12 +21,16 @@ import {
  *   workHoursEnd: 18,
  * })
  */
-export function useCalendarGrid(config: CalendarGridConfig) {
-  const weekStart = computed(() => getWeekStart(config.weekStartDate, config.timeZone))
+export function useCalendarGrid(config: MaybeRefOrGetter<CalendarGridConfig>) {
+  const weekStart = computed(() => {
+    const cfg = toValue(config)
+    return getWeekStart(cfg.weekStartDate, cfg.timeZone)
+  })
 
   const weekEnd = computed(() => addDays(weekStart.value, 6))
 
   const columns = computed<DayColumn[]>(() => {
+    const cfg = toValue(config)
     const cols: DayColumn[] = []
     const start = weekStart.value
 
@@ -38,7 +42,7 @@ export function useCalendarGrid(config: CalendarGridConfig) {
       for (let hour = 0; hour < 24; hour++) {
         for (const minute of [0, 30]) {
           const isWorkHour
-            = hour >= config.workHoursStart && hour < config.workHoursEnd
+            = hour >= cfg.workHoursStart && hour < cfg.workHoursEnd
           slots.push({
             hour,
             minute,

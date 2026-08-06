@@ -1,12 +1,9 @@
 import {
-  CalendarDate,
-  Time,
-  ZonedDateTime,
   getLocalTimeZone,
   startOfWeek,
   fromDate,
 } from '@internationalized/date'
-import { format, parse, isToday as dateIsToday } from 'date-fns'
+import { format, isToday as dateIsToday } from 'date-fns'
 import type { CalendarEvent, TimeSlot } from '~/types/calendar'
 
 /**

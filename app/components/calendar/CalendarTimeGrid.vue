@@ -22,8 +22,9 @@ const emit = defineEmits<{
 
 const { columns } = useCalendarGrid(props.config)
 
+const slotsPerDay = 48 // 24 hours × 2 (30-min intervals)
+
 const totalSlotHeight = computed(() => {
-  const slotsPerDay = 48 // 24 hours × 2 (30-min intervals)
   return slotsPerDay * props.slotHeightPx
 })
 
@@ -61,20 +62,28 @@ const handleCellClick = (dayOffset: number, slotIndex: number) => {
       </div>
 
       <!-- Grid: time slots -->
+      <!--
+        grid-auto-flow: column + explicit gridTemplateRows makes CSS Grid
+        place items down each column (48 rows) before wrapping to the next
+        explicit column (7 day columns from gridTemplateColumns). This must
+        match the slot-major (outer slots, inner days) loop order below, or
+        cells end up under the wrong day.
+      -->
       <div
         class="grid gap-0"
         :style="{
           gridTemplateColumns: `repeat(7, 1fr)`,
-          gridAutoRows: `${slotHeightPx}px`,
+          gridTemplateRows: `repeat(${slotsPerDay}, ${slotHeightPx}px)`,
+          gridAutoFlow: 'column',
         }"
       >
-        <template v-for="(column, dayIdx) in columns" :key="`day-${dayIdx}`">
+        <template v-for="(slot, slotIdx) in columns[0]?.slots ?? []" :key="`slot-${slotIdx}`">
           <div
-            v-for="(slot, slotIdx) in column.slots"
-            :key="`slot-${dayIdx}-${slotIdx}`"
+            v-for="(column, dayIdx) in columns"
+            :key="`slot-${slotIdx}-day-${dayIdx}`"
             class="border-b border-r border-gray-200 p-1 dark:border-gray-700 dark:bg-gray-950 hover:bg-gray-50 dark:hover:bg-gray-800"
             :class="[
-              !slot.isWorkHour && 'bg-gray-50 dark:bg-gray-900/50',
+              !column.slots[slotIdx]?.isWorkHour && 'bg-gray-50 dark:bg-gray-900/50',
               column.isToday && 'bg-blue-50/50 dark:bg-blue-900/10',
             ]"
             :data-day="dayIdx"

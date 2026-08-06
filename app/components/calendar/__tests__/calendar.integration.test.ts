@@ -41,7 +41,8 @@ describe('Calendar Grid Integration', () => {
 
     for (const date of dates) {
       const { columns, weekStart } = useCalendarGrid({ ...config, weekStartDate: date })
-      expect(columns.value[0].dayOfWeek).toBe(1) // All should start with Monday
+      expect(columns.value[0]).toBeDefined()
+      expect(columns.value[0]!.dayOfWeek).toBe(1) // All should start with Monday
       expect(weekStart.value.getDay()).toBe(1)
     }
   })

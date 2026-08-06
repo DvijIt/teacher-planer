@@ -40,18 +40,42 @@ describe('CalendarTimeGrid', () => {
     })
     const firstSlot = wrapper.find('[data-day="0"][data-slot="0"]')
     await firstSlot.trigger('click')
-    expect(wrapper.emitted('cellClick')).toHaveLength(1)
-    expect(wrapper.emitted('cellClick')[0]).toEqual([{ dayOffset: 0, slotIndex: 0 }])
+    const emitted = wrapper.emitted('cellClick')
+    expect(emitted).toHaveLength(1)
+    expect(emitted?.[0]).toEqual([{ dayOffset: 0, slotIndex: 0 }])
   })
 
   it('should apply custom slotHeightPx', () => {
     const wrapper = mount(CalendarTimeGrid, {
       props: { config: baseConfig, slotHeightPx: 80 },
     })
-    // Vue serializes the `gridAutoRows` style binding to kebab-case
-    // (`grid-auto-rows`) in the rendered DOM attribute.
-    const gridDiv = wrapper.find('[style*="grid-auto-rows"]')
+    // Vue serializes the `gridTemplateRows` style binding to kebab-case
+    // (`grid-template-rows`) in the rendered DOM attribute. Row height must
+    // be explicit (not gridAutoRows) because grid-auto-flow: column relies
+    // on a bounded row count to know when to wrap into the next day column.
+    const gridDiv = wrapper.find('[style*="grid-template-rows"]')
     expect(gridDiv.attributes('style')).toContain('80px')
+  })
+
+  it('should place cells under the correct day column (slot-major DOM order)', () => {
+    const wrapper = mount(CalendarTimeGrid, {
+      props: { config: baseConfig },
+    })
+    // Cell for slot 5 on Wednesday (dayIdx=2) must exist and be distinct
+    // from slot 5 on Monday (dayIdx=0).
+    const wedCell = wrapper.find('[data-day="2"][data-slot="5"]')
+    const monCell = wrapper.find('[data-day="0"][data-slot="5"]')
+    expect(wedCell.exists()).toBe(true)
+    expect(monCell.exists()).toBe(true)
+    expect(wedCell.element).not.toBe(monCell.element)
+
+    // DOM order must be slot-major: all 7 days for slot 0 emitted before
+    // any cell for slot 1 (grid-auto-flow: column requires this order).
+    const allCells = wrapper.findAll('[data-slot]')
+    const first7 = allCells.slice(0, 7).map(c => c.attributes('data-slot'))
+    expect(first7).toEqual(['0', '0', '0', '0', '0', '0', '0'])
+    const first7Days = allCells.slice(0, 7).map(c => c.attributes('data-day'))
+    expect(first7Days).toEqual(['0', '1', '2', '3', '4', '5', '6'])
   })
 
   it('should highlight today column', () => {
