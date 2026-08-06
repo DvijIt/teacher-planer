@@ -20,7 +20,7 @@ const emit = defineEmits<{
   cellClick: [{ dayOffset: number; slotIndex: number }]
 }>()
 
-const { columns } = useCalendarGrid(props.config)
+const { columns, weekStart } = useCalendarGrid(() => props.config)
 
 const slotsPerDay = 48 // 24 hours × 2 (30-min intervals)
 
