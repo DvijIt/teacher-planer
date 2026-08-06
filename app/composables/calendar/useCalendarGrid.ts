@@ -29,18 +29,24 @@ export function useCalendarGrid(config: MaybeRefOrGetter<CalendarGridConfig>) {
 
   const weekEnd = computed(() => addDays(weekStart.value, 6))
 
+  const slotDuration = computed(() => {
+    const cfg = toValue(config)
+    return cfg.slotDurationMinutes ?? 15
+  })
+
   const columns = computed<DayColumn[]>(() => {
     const cfg = toValue(config)
     const cols: DayColumn[] = []
     const start = weekStart.value
+    const duration = slotDuration.value
 
     for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
       const date = addDays(start, dayOffset)
       const slots: TimeSlot[] = []
 
-      // Generate 30-min slots for entire day (0:00–23:30)
+      // Generate slots with configurable duration for entire day
       for (let hour = 0; hour < 24; hour++) {
-        for (const minute of [0, 30]) {
+        for (let minute = 0; minute < 60; minute += duration) {
           const isWorkHour
             = hour >= cfg.workHoursStart && hour < cfg.workHoursEnd
           slots.push({
@@ -74,5 +80,6 @@ export function useCalendarGrid(config: MaybeRefOrGetter<CalendarGridConfig>) {
     weekEnd,
     columns,
     allSlots,
+    slotDuration,
   }
 }

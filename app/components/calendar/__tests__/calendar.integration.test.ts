@@ -7,6 +7,7 @@ describe('Calendar Grid Integration', () => {
     weekStartDate: new Date('2026-08-03T00:00:00'), // Monday
     workHoursStart: 8,
     workHoursEnd: 18,
+    slotDurationMinutes: 30,
   }
 
   it('should generate complete week structure', () => {

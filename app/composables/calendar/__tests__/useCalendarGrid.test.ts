@@ -9,6 +9,7 @@ describe('useCalendarGrid', () => {
     weekStartDate: new Date('2026-08-03T00:00:00'), // Monday
     workHoursStart: 0,
     workHoursEnd: 24,
+    slotDurationMinutes: 30,
   }
 
   describe('columns generation', () => {

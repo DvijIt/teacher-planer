@@ -8,6 +8,7 @@ describe('CalendarTimeGrid', () => {
     weekStartDate: new Date('2026-08-04T00:00:00'), // Monday
     workHoursStart: 0,
     workHoursEnd: 24,
+    slotDurationMinutes: 30,
   }
 
   it('should render grid container', () => {

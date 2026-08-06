@@ -46,6 +46,7 @@ export interface CalendarGridConfig {
   workHoursEnd: number // default 24
   timeZone?: string // e.g., "Europe/Kyiv", default: system timezone
   slotHeightPx?: number // default 60
+  slotDurationMinutes?: number // default 15
 }
 
 export type EventColor = NonNullable<CalendarEvent['color']>
