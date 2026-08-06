@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import LessonForm from '~/components/schedule/LessonForm.vue'
 import ScheduleCalendar from '~/components/schedule/ScheduleCalendar.vue'
-import type { LessonFormData } from '~~/types'
+import type { LessonFormData, Lesson } from '~~/types'
 
 definePageMeta({ middleware: ['subscription'] })
 useHead({ title: 'Розклад' })
@@ -10,27 +11,28 @@ useHead({ title: 'Розклад' })
 const filterGroupId = ref('')
 const filterStudentId = ref('')
 const showLessonForm = ref(false)
-const editingLesson = ref(null)
+const editingLesson = ref<Lesson | null>(null)
 const formDate = ref<Date>(new Date())
 
 const groups = useGroupsQuery(ref({}))
 const students = useStudentsQuery(ref({}))
 
-const dateRange = {
+const dateRange = computed(() => ({
   from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
   to: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
-}
+}))
 
-const schedule = useScheduleQuery(ref({
-  ...dateRange,
+const scheduleParams = computed(() => ({
+  ...dateRange.value,
   group_id: filterGroupId.value || undefined,
   student_id: filterStudentId.value || undefined,
   limit: 500,
 }))
 
+const schedule = useScheduleQuery(scheduleParams)
+
 const createMutation = useCreateLessonMutation()
 const updateMutation = useUpdateLessonMutation()
-const cancelMutation = useCancelLessonMutation()
 
 const filteredLessons = computed(() => {
   let lessons = schedule.data.value ?? []
@@ -56,19 +58,33 @@ const onEditLesson = (lesson: any) => {
 
 const onLessonSubmit = async (formData: LessonFormData) => {
   try {
+    const payload = {
+      ...formData,
+      start_time: typeof formData.start_time === 'string'
+        ? formData.start_time
+        : (formData.start_time as any).toISOString(),
+      end_time: typeof formData.end_time === 'string'
+        ? formData.end_time
+        : (formData.end_time as any).toISOString(),
+    }
+
     if (editingLesson.value) {
       await updateMutation.mutateAsync({
         id: editingLesson.value.id,
-        ...formData,
+        title: payload.title,
+        location: payload.location,
+        is_online: payload.is_online,
+        start_time: payload.start_time,
+        end_time: payload.end_time,
       })
       toast.success('Заняття оновлено')
     } else {
-      await createMutation.mutateAsync(formData)
+      await createMutation.mutateAsync(payload as any)
       toast.success('Заняття створено')
     }
     closeForm()
   } catch (err: any) {
-    toast.error(err.message || 'Помилка при збереженні')
+    toast.error(err?.message || 'Помилка при збереженні')
   }
 }
 
@@ -95,7 +111,7 @@ const closeForm = () => {
         <select v-model="filterGroupId"
           class="w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800">
           <option value="">Всі групи</option>
-          <option v-for="group in groups" :key="group.id" :value="group.id">
+          <option v-for="group in groups.data?.value || []" :key="group.id" :value="group.id">
             {{ group.name }}
           </option>
         </select>
@@ -105,7 +121,7 @@ const closeForm = () => {
         <select v-model="filterStudentId"
           class="w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800">
           <option value="">Всі учні</option>
-          <option v-for="student in students" :key="student.id" :value="student.id">
+          <option v-for="student in students.data.value?.data || []" :key="student.id" :value="student.id">
             {{ student.first_name }} {{ student.last_name }}
           </option>
         </select>
@@ -113,7 +129,7 @@ const closeForm = () => {
     </div>
 
     <!-- Calendar -->
-    <ScheduleCalendar :lessons="filteredLessons" :groups="groups" @create-lesson="onCreateLesson"
+    <ScheduleCalendar :lessons="filteredLessons" :groups="groups.data?.value || []" @create-lesson="onCreateLesson"
       @edit-lesson="onEditLesson" />
 
     <!-- Lesson Form Dialog -->
@@ -122,8 +138,22 @@ const closeForm = () => {
         <h2 class="text-lg font-bold mb-4">
           {{ editingLesson ? 'Редагувати заняття' : 'Нове заняття' }}
         </h2>
-        <LessonForm :initial-data="editingLesson" :is-submitting="createMutation.isPending || updateMutation.isPending"
-          @submit="onLessonSubmit" @cancel="closeForm" />
+        <LessonForm
+          :initial-data="editingLesson ? {
+            title: editingLesson.title ?? undefined,
+            group_id: editingLesson.group_id ?? undefined,
+            student_id: editingLesson.student_id ?? undefined,
+            start_time: editingLesson.start_time,
+            end_time: editingLesson.end_time,
+            location: editingLesson.location ?? undefined,
+            is_online: editingLesson.is_online,
+            recurrence: editingLesson.recurrence as any,
+            recurrence_end_date: editingLesson.recurrence_end_date ?? undefined,
+          } : undefined"
+          :is-submitting="!!(createMutation.isPending || updateMutation.isPending)"
+          @submit="onLessonSubmit"
+          @cancel="closeForm"
+        />
       </div>
     </div>
 
@@ -134,7 +164,7 @@ const closeForm = () => {
 
     <!-- Error state -->
     <div v-if="schedule.error" class="rounded-md bg-red-50 p-4 text-red-800 dark:bg-red-900 dark:text-red-200">
-      Помилка: {{ schedule.error.message }}
+      Помилка: {{ ((schedule.error as any)?.message) || 'Невідома помилка' }}
     </div>
   </div>
 </template>

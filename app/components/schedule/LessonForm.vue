@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { LessonFormSchema, type LessonFormData } from '~~/types'
@@ -71,13 +72,13 @@ const onSubmit = handleSubmit(formData => {
         <label for="group" class="block text-sm font-medium">Група</label>
         <select id="group" v-model="values.group_id"
           class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          @blur="setFieldTouched('group_id')">
+          @blur="setFieldTouched('group_id', true)">
           <option value="">Виберіть групу</option>
-          <option v-for="group in groups" :key="group.id" :value="group.id">
+          <option v-for="group in groups.data?.value || []" :key="group.id" :value="group.id">
             {{ group.name }}
           </option>
         </select>
-        <span v-if="errors.group_id && touched.group_id" class="text-sm text-red-500">
+        <span v-if="errors.group_id && isFieldTouched('group_id')" class="text-sm text-red-500">
           {{ errors.group_id }}
         </span>
       </div>
@@ -87,13 +88,13 @@ const onSubmit = handleSubmit(formData => {
         <label for="student" class="block text-sm font-medium">Учень</label>
         <select id="student" v-model="values.student_id"
           class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          @blur="setFieldTouched('student_id')">
+          @blur="setFieldTouched('student_id', true)">
           <option value="">Виберіть учня</option>
-          <option v-for="student in students" :key="student.id" :value="student.id">
+          <option v-for="student in students.data?.value?.data || []" :key="student.id" :value="student.id">
             {{ student.first_name }} {{ student.last_name }}
           </option>
         </select>
-        <span v-if="errors.student_id && touched.student_id" class="text-sm text-red-500">
+        <span v-if="errors.student_id && isFieldTouched('student_id')" class="text-sm text-red-500">
           {{ errors.student_id }}
         </span>
       </div>
@@ -103,8 +104,8 @@ const onSubmit = handleSubmit(formData => {
         <label for="title" class="block text-sm font-medium">Тема (опційно)</label>
         <input id="title" v-model="values.title" type="text"
           class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          placeholder="Наприклад: граматика" @blur="setFieldTouched('title')" />
-        <span v-if="errors.title && touched.title" class="text-sm text-red-500">
+          placeholder="Наприклад: граматика" @blur="setFieldTouched('title', true)" />
+        <span v-if="errors.title && isFieldTouched('title')" class="text-sm text-red-500">
           {{ errors.title }}
         </span>
       </div>
@@ -114,8 +115,8 @@ const onSubmit = handleSubmit(formData => {
         <label for="start_time" class="block text-sm font-medium">Час початку</label>
         <input id="start_time" v-model="values.start_time" type="datetime-local"
           class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          @blur="setFieldTouched('start_time')" />
-        <span v-if="errors.start_time && touched.start_time" class="text-sm text-red-500">
+          @blur="setFieldTouched('start_time', true)" />
+        <span v-if="errors.start_time && isFieldTouched('start_time')" class="text-sm text-red-500">
           {{ errors.start_time }}
         </span>
       </div>
@@ -125,8 +126,8 @@ const onSubmit = handleSubmit(formData => {
         <label for="end_time" class="block text-sm font-medium">Час завершення</label>
         <input id="end_time" v-model="values.end_time" type="datetime-local"
           class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          @blur="setFieldTouched('end_time')" />
-        <span v-if="errors.end_time && touched.end_time" class="text-sm text-red-500">
+          @blur="setFieldTouched('end_time', true)" />
+        <span v-if="errors.end_time && isFieldTouched('end_time')" class="text-sm text-red-500">
           {{ errors.end_time }}
         </span>
       </div>
@@ -136,7 +137,7 @@ const onSubmit = handleSubmit(formData => {
         <label for="location" class="block text-sm font-medium">Локація (опційно)</label>
         <input id="location" v-model="values.location" type="text"
           class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          placeholder="Адреса або посилання (Zoom, Meet)" @blur="setFieldTouched('location')" />
+          placeholder="Адреса або посилання (Zoom, Meet)" @blur="setFieldTouched('location', true)" />
       </div>
 
       <!-- Online toggle -->
