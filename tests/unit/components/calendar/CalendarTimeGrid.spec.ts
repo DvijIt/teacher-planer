@@ -130,7 +130,7 @@ describe('CalendarTimeGrid - Phase 2 (Event Integration)', () => {
       })
     })
 
-    it('event cards have left 0 and width 100 (no overlaps yet)', () => {
+    it('event cards have correct left and width based on overlaps (Phase 3)', () => {
       const wrapper = mount(CalendarTimeGrid, {
         props: {
           weekStartDate,
@@ -140,11 +140,28 @@ describe('CalendarTimeGrid - Phase 2 (Event Integration)', () => {
 
       const eventCards = wrapper.findAllComponents({ name: 'CalendarEventCard' })
 
-      eventCards.forEach((card) => {
+      // Map events by ID for easier assertion
+      const byId = new Map(eventCards.map(card => {
         const event = card.props('event') as PositionedEvent
-        expect(event.left).toBe(0)
-        expect(event.width).toBe(100)
-      })
+        return [event.id, card]
+      }))
+
+      // Non-overlapping events should have width: 100, left: 0
+      expect(byId.get('event-1')!.props('event').width).toBe(100)
+      expect(byId.get('event-1')!.props('event').left).toBe(0)
+
+      expect(byId.get('event-2')!.props('event').width).toBe(100)
+      expect(byId.get('event-2')!.props('event').left).toBe(0)
+
+      expect(byId.get('event-5')!.props('event').width).toBe(100)
+      expect(byId.get('event-5')!.props('event').left).toBe(0)
+
+      // Overlapping events (3 & 4) should have width: 50
+      expect(byId.get('event-3')!.props('event').width).toBe(50)
+      expect(byId.get('event-3')!.props('event').left).toBe(0)
+
+      expect(byId.get('event-4')!.props('event').width).toBe(50)
+      expect(byId.get('event-4')!.props('event').left).toBe(50)
     })
   })
 
