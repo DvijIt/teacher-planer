@@ -1,5 +1,5 @@
-import { queryKeys } from './keys'
 import type { Lesson, ScheduleQueryParams } from '~~/types'
+import { queryKeys } from './keys'
 
 export function useScheduleQuery(params: Ref<ScheduleQueryParams>) {
   const supabase = useSupabaseClient()
@@ -9,7 +9,7 @@ export function useScheduleQuery(params: Ref<ScheduleQueryParams>) {
     queryKey: computed(() => queryKeys.schedule.list(params.value)),
     queryFn: async (): Promise<Lesson[]> => {
       const { group_id, student_id, from, to, include_cancelled, limit } = params.value
-
+      console.log(params.value)
       let query = supabase
         .from('lessons')
         .select('*')
@@ -28,6 +28,6 @@ export function useScheduleQuery(params: Ref<ScheduleQueryParams>) {
 
       return data ?? []
     },
-    enabled: computed(() => !!user.value?.sub && (!!params.value.group_id || !!params.value.student_id)),
+    enabled: computed(() => !!user.value?.sub),
   })
 }

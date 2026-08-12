@@ -1,6 +1,6 @@
 export default defineNuxtRouteMiddleware((to) => {
   const user = useSupabaseUser();
-  const publicRoutes = ['/'];
+  const publicRoutes = ['/', '/calendar-full-vue', '/calendar-test'];
 
   if (publicRoutes.includes(to.path)) {
     return;

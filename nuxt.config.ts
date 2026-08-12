@@ -47,7 +47,7 @@ export default defineNuxtConfig({
     redirectOptions: {
       login: '/auth/login',
       callback: '/auth/callback',
-      exclude: ['/', '/auth/*'],
+      exclude: ['/', '/auth/*', '/calendar-test', '/calendar-full-vue'],
     },
     cookieOptions: {
       maxAge: 60 * 60 * 24 * 7, // 7 days

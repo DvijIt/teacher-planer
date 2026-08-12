@@ -4,9 +4,9 @@ import {
   ClipboardListIcon,
   CreditCardIcon,
   LayoutDashboardIcon,
-  UsersIcon,
   UserIcon,
-} from '@lucide/vue'
+  UsersIcon,
+} from '@lucide/vue';
 
 const links = [
   { to: '/dashboard', label: 'Дашборд', icon: LayoutDashboardIcon },
@@ -15,6 +15,8 @@ const links = [
   { to: '/schedule', label: 'Розклад', icon: CalendarIcon },
   { to: '/homework', label: 'Домашні завдання', icon: ClipboardListIcon },
   { to: '/billing', label: 'Підписка', icon: CreditCardIcon },
+  { to: '/calendar-test', label: 'calendar-test', icon: CreditCardIcon },
+  { to: '/calendar-full-vue', label: 'fullcalendar', icon: CreditCardIcon },
 ]
 </script>
 
