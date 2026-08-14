@@ -88,9 +88,14 @@ export default defineEventHandler(async (event) => {
   // скасованим заняттям 20-го числа виріс би новий дублікат на те саме число,
   // і кожне повторне збереження множило б серію
   const taken = new Set(kept.map(row => Date.parse(row.start_time)))
+  const nowMs = Date.parse(nowIso)
 
   const rows = occurrences({ startMs, recurrence: head.recurrence, untilMs, timeZone })
-    .filter(ms => !taken.has(ms))
+    // Межа `ms > nowMs` — не оптимізація, а суть фічі. `occurrences` рахує від
+    // старту голови, а голова усталеної серії лежить у минулому: без цієї межі
+    // кожен виклик вставляв би заново всю вже проведену історію серії, бо
+    // `taken` знає лише про майбутні заняття
+    .filter(ms => ms > nowMs && !taken.has(ms))
     .map(ms => ({
       teacher_id: head.teacher_id,
       group_id: head.group_id,
