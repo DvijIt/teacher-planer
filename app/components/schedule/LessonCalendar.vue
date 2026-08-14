@@ -2,7 +2,7 @@
 import type { CalendarEvent, CalendarEventAction, EventColor, EventDraft } from 'vue-calendar-core'
 import type { LessonInput, LessonWithTarget } from '~~/types'
 import { getLocalTimeZone } from '@internationalized/date'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { provideCalendarMessages, ukCalendarMessages } from 'vue-calendar-core'
 import { toast } from 'vue-sonner'
 import CalendarLessonSheet from '@/components/calendar/CalendarLessonSheet.vue'
@@ -37,10 +37,18 @@ const scheduleParams = computed(() => ({
   limit: 500,
 }))
 
-const { data: lessons } = useScheduleQuery(scheduleParams)
+const { data: lessons, error: scheduleError } = useScheduleQuery(scheduleParams)
 const createLesson = useCreateLessonMutation()
 const updateLesson = useUpdateLessonMutation()
 const cancelLesson = useCancelLessonMutation()
+
+// Помилку сторінкового рівня прибрали разом з дублем запиту раніше в цій
+// гілці — без цього невдалий фетч мовчки малює порожній календар, і вчитель
+// не відрізнить "немає занять" від "не вдалося завантажити"
+watch(scheduleError, (err) => {
+  if (err)
+    toast.error('Не вдалося завантажити розклад')
+})
 
 const isSubmitting = computed(() => createLesson.isPending.value || updateLesson.isPending.value)
 

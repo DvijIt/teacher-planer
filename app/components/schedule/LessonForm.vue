@@ -40,9 +40,9 @@ const props = withDefaults(
 
 const emit = defineEmits<{ submit: [payload: LessonInput] }>()
 
+const groups = useGroupsQuery(ref({}))
 // limit за замовчуванням — 20, тож без явного значення селект показав би
 // лише перших два десятки учнів
-const groups = useGroupsQuery(ref({}))
 const students = useStudentsQuery(ref({ limit: 200 }))
 
 const RECURRENCE_OPTIONS = [
