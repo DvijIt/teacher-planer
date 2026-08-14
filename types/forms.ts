@@ -1,3 +1,4 @@
+import { parseDateTime } from '@internationalized/date'
 import { z } from 'zod'
 
 export const studentSchema = z.object({
@@ -18,28 +19,73 @@ export const groupSchema = z.object({
 })
 export type GroupFormData = z.infer<typeof groupSchema>
 
-export const LessonFormSchema = z.object({
-  title: z.string().max(300, 'Тема не може перевищувати 300 символів').optional(),
+const LESSON_RECURRENCES = ['none', 'daily', 'weekly', 'biweekly', 'monthly'] as const
 
-  // XOR: group_id OR student_id
-  group_id: z.string().uuid('Invalid group ID').nullable().optional(),
-  student_id: z.string().uuid('Invalid student ID').nullable().optional(),
+/**
+ * Схема — фабрика, бо для склеювання дати й часу в ISO потрібна таймзона
+ * календаря, а вона приходить пропом. `parseDateTime(...).toDate(tz)` коректно
+ * переживає переходи на літній/зимовий час — `new Date('2026-03-29T02:30')`
+ * трактував би рядок у зоні рушія й зсував подію на годину.
+ */
+export function createLessonFormSchema(timeZone: string) {
+  const toIso = (date: string, time: string) =>
+    parseDateTime(`${date}T${time}`).toDate(timeZone).toISOString()
 
-  start_time: z.string().min(1, 'Invalid start time'),
-  end_time: z.string().min(1, 'Invalid end time'),
-
-  location: z.string().max(500, 'Локація не може перевищувати 500 символів').optional().nullable(),
-  is_online: z.boolean().default(true),
-
-  recurrence: z.enum(['none', 'daily', 'weekly', 'biweekly', 'monthly']).default('none'),
-  recurrence_end_date: z.string().date().optional().nullable(),
-})
-
-export type LessonFormData = z.infer<typeof LessonFormSchema>
-
-export type CreateLessonPayload = LessonFormData & {
-  teacher_id?: string // set by mutation
+  return z
+    .object({
+      lesson_type: z.enum(['group', 'student']),
+      group_id: z.string().uuid('Невірний ID групи').nullable().default(null),
+      student_id: z.string().uuid('Невірний ID учня').nullable().default(null),
+      title: z.string().trim().max(300, 'Тема — до 300 символів').optional(),
+      start_date: z.string().min(1, 'Вкажіть дату'),
+      start_time: z.string().min(1, 'Вкажіть час'),
+      end_date: z.string().min(1, 'Вкажіть дату'),
+      end_time: z.string().min(1, 'Вкажіть час'),
+      location: z.string().trim().max(500, 'Локація — до 500 символів').nullable().default(null),
+      is_online: z.boolean().default(true),
+      recurrence: z.enum(LESSON_RECURRENCES).default('none'),
+      recurrence_end_date: z.string().date().nullable().default(null),
+    })
+    .superRefine((values, ctx) => {
+      if (values.lesson_type === 'group' && !values.group_id) {
+        ctx.addIssue({ code: 'custom', path: ['group_id'], message: 'Оберіть групу' })
+      }
+      if (values.lesson_type === 'student' && !values.student_id) {
+        ctx.addIssue({ code: 'custom', path: ['student_id'], message: 'Оберіть учня' })
+      }
+      if (toIso(values.end_date, values.end_time) <= toIso(values.start_date, values.start_time)) {
+        ctx.addIssue({ code: 'custom', path: ['end_time'], message: 'Кінець має бути після початку' })
+      }
+      if (values.recurrence !== 'none' && !values.recurrence_end_date) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['recurrence_end_date'],
+          message: 'Вкажіть дату завершення',
+        })
+      }
+    })
+    .transform(values => ({
+      title: values.title || null,
+      group_id: values.lesson_type === 'group' ? values.group_id : null,
+      student_id: values.lesson_type === 'student' ? values.student_id : null,
+      start_time: toIso(values.start_date, values.start_time),
+      end_time: toIso(values.end_date, values.end_time),
+      location: values.location || null,
+      is_online: values.is_online,
+      recurrence: values.recurrence,
+      recurrence_end_date: values.recurrence !== 'none' ? values.recurrence_end_date : null,
+    }))
 }
+
+type LessonFormSchema = ReturnType<typeof createLessonFormSchema>
+
+/** Значення, які редагує UI: дата й час окремими полями. */
+export type LessonFormValues = z.input<LessonFormSchema>
+/** Нормалізований payload: те саме, що приймають мутації. */
+export type LessonInput = z.output<LessonFormSchema>
+
+export type CreateLessonPayload = LessonInput
+export type UpdateLessonPayload = { id: string } & Partial<LessonInput>
 
 export const homeworkSchema = z.object({
   group_id: z.string().uuid().optional(),
