@@ -16,7 +16,7 @@
 - **Стиль коду:** без крапок з комою, одинарні лапки, 2 пробіли (ESLint antfu-конфіг). Перед комітом — `npx eslint <files> --fix`. **Запускати ESLint тільки на своїх файлах, ніколи на теці:** конфіг доданий нещодавно, кодова база його не проходить, і прогін по теці переформатує десятки чужих файлів.
 - **Коментарі українською, пояснюють _чому_, не _що_** — як у решті проєкту.
 - **Перевірка типів — лише `npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit`.** Голий `npx vue-tsc --noEmit` у цьому репозиторії не перевіряє нічого: друкує порожньо й виходить з кодом 0. Якщо typecheck «зелений» без жодного рядка виводу — запущено не ту команду.
-- **База типів уже червона й це не наша робота:** `app/components/ui/chart/*`, `app/components/ui/date-picker/DatePicker.vue`, `app/components/ui/native-select/*`, `app/composables/queries/useGroupsQuery.ts`. Критерій приймання — жодної нової помилки у файлах задачі, а не «нуль помилок».
+- **База типів уже червона й це не наша робота:** `app/components/ui/chart/*`, `app/components/ui/date-picker/DatePicker.vue`, `app/components/ui/native-select/*`. Критерій приймання — жодної нової помилки у файлах задачі, а не «нуль помилок».
 - **Тести:** `npx vitest run <path>` для одного файлу, `npm test` для всього набору. На старті цієї роботи набір зелений: **115 тестів у 8 файлах**.
 - **Таймзона в тестах зафіксована як UTC** (`vitest.config.ts`, `env.TZ`). Тому в тестах таймзона **завжди передається явно** (`'Europe/Kyiv'`); жоден тест не покладається на зону рушія.
 - **Робоча гілка:** `feat/calendar-lesson-form`. Не перемикати й не створювати гілок.
@@ -804,7 +804,7 @@ npm test
 npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit 2>&1 | grep -E "^app/|^types/|^server/" | sed 's/(.*//' | sort -u
 ```
 
-Очікувано: 129 passing; друга команда друкує **тільки** чотири базові області (`ui/chart`, `ui/date-picker`, `ui/native-select`, `useGroupsQuery.ts`).
+Очікувано: 129 passing; друга команда друкує **тільки** чотири базові області (`ui/chart`, `ui/date-picker`, `ui/native-select`).
 
 - [ ] **Step 2: Ручний прогін**
 
