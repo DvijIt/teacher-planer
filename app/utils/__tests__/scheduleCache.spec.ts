@@ -122,4 +122,18 @@ describe('patchScheduleCaches', () => {
     expect(() => restoreScheduleCaches(queryClient, null)).not.toThrow()
     expect(() => restoreScheduleCaches(queryClient, undefined)).not.toThrow()
   })
+
+  it('не чіпає кеші розкладу з іншою формою ключа', () => {
+    const queryClient = new QueryClient()
+    const byGroup = queryKeys.schedule.byGroup('group-2')
+    queryClient.setQueryData(byGroup, [])
+    queryClient.setQueryData(queryKeys.schedule.list({}), [])
+
+    // ключи byGroup/byStudent/range не несуть фільтрів у третьому сегменті,
+    // тож патчити їх наосліп означало б класти заняття в чужий кеш
+    patchScheduleCaches(queryClient, lessons => [...lessons, makeLesson()])
+
+    expect(queryClient.getQueryData(byGroup)).toHaveLength(0)
+    expect(queryClient.getQueryData(queryKeys.schedule.list({}))).toHaveLength(1)
+  })
 })

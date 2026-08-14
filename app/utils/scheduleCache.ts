@@ -47,7 +47,9 @@ export function patchScheduleCaches(
   queryClient: QueryClient,
   patch: (lessons: Lesson[], filters?: ScheduleQueryParams) => Lesson[],
 ): ScheduleSnapshot {
-  const snapshot = queryClient.getQueriesData<Lesson[]>({ queryKey: queryKeys.schedule.all })
+  // шукаємо тільки за префіксом list, бо фільтри лежать у третьому сегменті ключа
+  // тільки для schedule.list(*); range/byGroup/byStudent мають інші форми ключів
+  const snapshot = queryClient.getQueriesData<Lesson[]>({ queryKey: queryKeys.schedule.lists() })
 
   for (const [key, lessons] of snapshot) {
     if (!lessons)
