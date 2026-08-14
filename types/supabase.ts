@@ -509,6 +509,14 @@ export type Database = {
     Functions: {
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      sync_lesson_series: {
+        Args: { p_lesson_id: string; p_occurrences: string[] }
+        Returns: {
+          created: number
+          deleted: number
+          kept: number
+        }[]
+      }
     }
     Enums: {
       homework_status: "not_done" | "in_progress" | "done" | "needs_review"
