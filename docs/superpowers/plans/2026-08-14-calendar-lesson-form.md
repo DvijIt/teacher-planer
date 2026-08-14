@@ -19,6 +19,8 @@
 - **Zod-версія 3.25:** `ctx.addIssue({ code: 'custom', path, message })`, `z.string().date()` доступні. Не використовувати API Zod 4 (`z.iso.date()`, `z.core`).
 - **Робоча гілка:** `feat/calendar-lesson-form` (уже створена, у ній лежить спека).
 - **Тести запускаються командою** `npx vitest run <path>` для одного файлу і `npm test` для всього набору.
+- **Перевірка типів — лише `npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit`.** Голий `npx vue-tsc --noEmit` у цьому репозиторії не перевіряє **нічого**: він друкує порожньо й виходить з кодом 0. Якщо typecheck «зелений» без жодного рядка виводу — ти запустив не ту команду.
+- **База вже червона, і це не наша робота.** До початку рефакторингу `vue-tsc` уже падав у `app/components/ui/chart/index.ts` (немає модуля `@unovis/vue`), `app/components/ui/chart/ChartLegendContent.vue`, `app/components/ui/date-picker/DatePicker.vue`, `app/components/ui/native-select/NativeSelectOption*.vue` і `app/composables/queries/useGroupsQuery.ts`. Критерій приймання — **не «нуль помилок»**, а «жодної нової помилки у файлах, яких торкнулася задача». Повний базовий список: `.superpowers/sdd/2026-08-14-calendar-lesson-form/tsc-baseline.txt`. Виправляти базові помилки — поза скоупом цієї роботи.
 - **Не чіпати пакет `vue-calendar-core`** (`node_modules/vue-calendar-core` → `../vue-shadcn-full-calendar/packages/core`). Усі зміни — лише в цьому репозиторії.
 
 ---
@@ -793,10 +795,10 @@ export function useCancelLessonMutation() {
 - [ ] **Step 4: Перевірити типи**
 
 ```bash
-npx vue-tsc --noEmit
+npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit
 ```
 
-Очікувано: помилки лишаються **тільки** в `app/components/schedule/LessonForm.vue`, `app/pages/schedule/index.vue`, `app/components/calendar/CalendarEventForm.vue`, `app/pages/calendar-test.vue` (їх лагодять задачі 4–7). У трьох файлах мутацій помилок бути не повинно.
+Очікувано: понад базові помилки з `tsc-baseline.txt` лишаються тільки `app/components/schedule/LessonForm.vue`, `app/pages/schedule/index.vue`, `app/components/calendar/CalendarEventForm.vue`, `app/pages/calendar-test.vue` (їх лагодять задачі 4–7). У трьох файлах мутацій помилок бути не повинно.
 
 - [ ] **Step 5: Закомітити**
 
@@ -1141,7 +1143,7 @@ const onSubmit = handleSubmit(payload => emit('submit', payload))
 - [ ] **Step 2: Перевірити типи**
 
 ```bash
-npx vue-tsc --noEmit
+npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit
 ```
 
 Очікувано: у `LessonForm.vue` помилок немає. Лишаються помилки в `app/pages/schedule/index.vue`, `CalendarEventForm.vue`, `app/pages/calendar-test.vue`.
@@ -1422,7 +1424,7 @@ function onRemove() {
 - [ ] **Step 6: Перевірити типи й закомітити**
 
 ```bash
-npx vue-tsc --noEmit
+npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit
 npx eslint app/utils/lessonDraft.ts app/utils/__tests__/lessonDraft.spec.ts app/components/calendar/CalendarLessonSheet.vue --fix
 git add app/utils/lessonDraft.ts app/utils/__tests__/lessonDraft.spec.ts app/components/calendar/CalendarLessonSheet.vue
 git commit -m "$(cat <<'EOF'
@@ -1517,7 +1519,7 @@ git rm app/components/calendar/CalendarEventForm.vue
 - [ ] **Step 5: Перевірити типи**
 
 ```bash
-npx vue-tsc --noEmit
+npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit
 ```
 
 Очікувано: у `CalendarRoot.vue` помилок немає. Лишаються помилки в `app/pages/calendar-test.vue` і `app/pages/schedule/index.vue` — їх лагодить Task 7.
@@ -1815,11 +1817,11 @@ const students = useStudentsQuery(ref({ limit: 200 }))
 - [ ] **Step 4: Перевірити типи й тести**
 
 ```bash
-npx vue-tsc --noEmit
+npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit
 npm test
 ```
 
-Очікувано: `vue-tsc` без помилок узагалі; усі тести проходять.
+Очікувано: у `vue-tsc` не лишилося жодної помилки у файлах цієї роботи — ні в `LessonForm.vue`, ні в `schedule/index.vue`, ні в `calendar-test.vue`, ні в `CalendarRoot.vue`, ні в `types/index.ts`. Базові помилки з `tsc-baseline.txt` (`ui/chart`, `ui/date-picker`, `ui/native-select`, `useGroupsQuery.ts`) лишаються — вони поза скоупом. Усі тести проходять.
 
 - [ ] **Step 5: Закомітити**
 
@@ -1846,10 +1848,12 @@ EOF
 - [ ] **Step 1: Прогнати весь набір перевірок**
 
 ```bash
-npm test && npx vue-tsc --noEmit && npx eslint app types --max-warnings 0
+npm test
+npx eslint app types --max-warnings 0
+npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit 2>&1 | grep -vFf .superpowers/sdd/2026-08-14-calendar-lesson-form/tsc-baseline.txt
 ```
 
-Очікувано: усе зелене. Будь-яка помилка — фікс у цій же задачі, окремим комітом.
+Очікувано: тести зелені, ESLint чистий, а третя команда не друкує **жодного** рядка — це означає «нових помилок типів немає понад базові». Будь-яка помилка — фікс у цій же задачі, окремим комітом.
 
 - [ ] **Step 2: Ручний прогін на `/calendar-test`**
 
