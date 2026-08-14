@@ -6,7 +6,7 @@ import {
   LayoutDashboardIcon,
   UserIcon,
   UsersIcon,
-} from '@lucide/vue';
+} from '@lucide/vue'
 
 const links = [
   { to: '/dashboard', label: 'Дашборд', icon: LayoutDashboardIcon },

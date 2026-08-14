@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { addDays, addMonths, addWeeks, format, startOfMonth, startOfToday } from 'date-fns'
-import { computed, ref } from 'vue'
 import type { Lesson } from '~~/types'
 import type { GroupWithMembers } from '~~/types/extended'
+import { addDays, addMonths, addWeeks, format, startOfMonth, startOfToday } from 'date-fns'
+import { computed, ref } from 'vue'
 import ScheduleMonthlyView from './ScheduleMonthlyView.vue'
 import ScheduleWeeklyView from './ScheduleWeeklyView.vue'
 
@@ -25,42 +25,45 @@ const formatCurrentPeriod = computed(() => {
   if (viewMode.value === 'weekly') {
     const end = addDays(currentDate.value, 6)
     return `${format(currentDate.value, 'd MMM')} - ${format(end, 'd MMM yyyy')}`
-  } else {
+  }
+  else {
     return format(startOfMonth(currentDate.value), 'MMMM yyyy')
   }
 })
 
-const prevPeriod = () => {
+function prevPeriod() {
   if (viewMode.value === 'weekly') {
     currentDate.value = addWeeks(currentDate.value, -1)
-  } else {
+  }
+  else {
     currentDate.value = addMonths(currentDate.value, -1)
   }
 }
 
-const nextPeriod = () => {
+function nextPeriod() {
   if (viewMode.value === 'weekly') {
     currentDate.value = addWeeks(currentDate.value, 1)
-  } else {
+  }
+  else {
     currentDate.value = addMonths(currentDate.value, 1)
   }
 }
 
-const today = () => {
+function today() {
   currentDate.value = startOfToday()
 }
 
-const onCellClick = (info: { dayOffset: number; hour: number }) => {
+function onCellClick(info: { dayOffset: number, hour: number }) {
   const date = addDays(currentDate.value, info.dayOffset - 1)
   date.setHours(info.hour, 0, 0, 0)
   emit('createLesson', { date })
 }
 
-const onDayClick = (date: Date) => {
+function onDayClick(date: Date) {
   emit('createLesson', { date })
 }
 
-const onLessonClick = (lesson: Lesson) => {
+function onLessonClick(lesson: Lesson) {
   emit('editLesson', lesson)
 }
 </script>
@@ -70,44 +73,61 @@ const onLessonClick = (lesson: Lesson) => {
     <!-- Controls -->
     <div class="flex items-center justify-between">
       <div class="flex gap-2">
-        <button @click="viewMode = 'weekly'" :class="[
-          'px-3 py-1 text-sm rounded-md',
-          viewMode === 'weekly'
-            ? 'bg-indigo-600 text-white'
-            : 'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300'
-        ]">
+        <button
+          class="px-3 py-1 text-sm rounded-md"
+          :class="[
+            viewMode === 'weekly'
+              ? 'bg-indigo-600 text-white'
+              : 'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300',
+          ]"
+          @click="viewMode = 'weekly'"
+        >
           Тижневий
         </button>
-        <button @click="viewMode = 'monthly'" :class="[
-          'px-3 py-1 text-sm rounded-md',
-          viewMode === 'monthly'
-            ? 'bg-indigo-600 text-white'
-            : 'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300'
-        ]">
+        <button
+          class="px-3 py-1 text-sm rounded-md"
+          :class="[
+            viewMode === 'monthly'
+              ? 'bg-indigo-600 text-white'
+              : 'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300',
+          ]"
+          @click="viewMode = 'monthly'"
+        >
           Місячний
         </button>
       </div>
 
       <!-- Navigation -->
       <div class="flex items-center gap-2">
-        <button @click="prevPeriod" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md">
+        <button class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md" @click="prevPeriod">
           ← Назад
         </button>
         <span class="text-sm font-medium min-w-[200px] text-center">
           {{ formatCurrentPeriod }}
         </span>
-        <button @click="nextPeriod" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md">
+        <button class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md" @click="nextPeriod">
           Вперед →
         </button>
-        <button @click="today" class="px-2 py-1 text-sm bg-indigo-600 text-white rounded-md">
+        <button class="px-2 py-1 text-sm bg-indigo-600 text-white rounded-md" @click="today">
           Сьогодні
         </button>
       </div>
     </div>
 
     <!-- Calendar view -->
-    <ScheduleWeeklyView v-if="viewMode === 'weekly'" :lessons="lessons" :groups="groups" :start-date="currentDate"
-      @cell-click="onCellClick" @lesson-click="onLessonClick" />
-    <ScheduleMonthlyView v-else :lessons="lessons" :date="currentDate" @day-click="onDayClick" />
+    <ScheduleWeeklyView
+      v-if="viewMode === 'weekly'"
+      :lessons="lessons"
+      :groups="groups"
+      :start-date="currentDate"
+      @cell-click="onCellClick"
+      @lesson-click="onLessonClick"
+    />
+    <ScheduleMonthlyView
+      v-else
+      :lessons="lessons"
+      :date="currentDate"
+      @day-click="onDayClick"
+    />
   </div>
 </template>

@@ -1,5 +1,11 @@
 import type {
-  Group, GroupStudent, Student, Lesson, Homework, HomeworkStatusRow, Teacher,
+  Group,
+  GroupStudent,
+  Homework,
+  HomeworkStatusRow,
+  Lesson,
+  Student,
+  Teacher,
 } from './domain'
 import type { SubscriptionStatus } from './enums'
 

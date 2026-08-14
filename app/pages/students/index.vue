@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { h } from 'vue'
-import { refDebounced } from '@vueuse/core'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { toast } from 'vue-sonner'
-import { Archive, ArchiveRestore, Pencil } from '@lucide/vue'
 import type { StudentWithGroups } from '~~/types'
-import { useStudentsQuery } from '~/composables/queries/useStudentsQuery'
-import { useArchiveStudentMutation } from '~/composables/mutations/useArchiveStudentMutation'
-import { usePagination } from '~/composables/shared/usePagination'
-import { useConfirm } from '~/composables/shared/useConfirm'
+import { Archive, ArchiveRestore, Pencil } from '@lucide/vue'
+import { refDebounced } from '@vueuse/core'
+import { h } from 'vue'
+import { toast } from 'vue-sonner'
 import DataTable from '~/components/shared/DataTable.vue'
 import StudentForm from '~/components/students/StudentForm.vue'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
+import { useArchiveStudentMutation } from '~/composables/mutations/useArchiveStudentMutation'
+import { useStudentsQuery } from '~/composables/queries/useStudentsQuery'
+import { useConfirm } from '~/composables/shared/useConfirm'
+import { usePagination } from '~/composables/shared/usePagination'
 
 definePageMeta({ middleware: ['auth', 'subscription'] })
 useHead({ title: 'Учні' })
@@ -59,7 +59,8 @@ async function toggleArchive(student: StudentWithGroups) {
       : `${student.first_name} ${student.last_name} знову з'явиться у списку активних учнів.`,
     variant: willArchive ? 'destructive' : 'default',
   })
-  if (!ok) return
+  if (!ok)
+    return
 
   archiveStudent(
     { id: student.id, is_archived: willArchive },
@@ -73,7 +74,7 @@ async function toggleArchive(student: StudentWithGroups) {
 const columns: ColumnDef<StudentWithGroups>[] = [
   {
     id: 'name',
-    header: "Ім'я",
+    header: 'Ім\'я',
     cell: ({ row }) => h('span', { class: 'font-medium' }, `${row.original.first_name} ${row.original.last_name}`),
   },
   {
@@ -85,12 +86,13 @@ const columns: ColumnDef<StudentWithGroups>[] = [
     id: 'groups',
     header: 'Групи',
     cell: ({ row }) => {
-      const activeGroups = row.original.groups.filter((g) => g.is_active)
-      if (!activeGroups.length) return h('span', { class: 'text-muted-foreground' }, '—')
+      const activeGroups = row.original.groups.filter(g => g.is_active)
+      if (!activeGroups.length)
+        return h('span', { class: 'text-muted-foreground' }, '—')
       return h(
         'div',
         { class: 'flex flex-wrap gap-1' },
-        activeGroups.map((g) => h(Badge, { key: g.group.id, variant: 'outline' }, () => g.group.name)),
+        activeGroups.map(g => h(Badge, { key: g.group.id, variant: 'outline' }, () => g.group.name)),
       )
     },
   },
@@ -140,8 +142,12 @@ const columns: ColumnDef<StudentWithGroups>[] = [
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">Учні</h1>
-      <Button @click="openCreate">Додати учня</Button>
+      <h1 class="text-2xl font-bold">
+        Учні
+      </h1>
+      <Button @click="openCreate">
+        Додати учня
+      </Button>
     </div>
 
     <div class="flex items-center gap-4">
@@ -169,13 +175,23 @@ const columns: ColumnDef<StudentWithGroups>[] = [
       </DataTable>
 
       <div v-if="data && data.pagination.total_pages > 1" class="flex items-center justify-center gap-4">
-        <Button variant="outline" size="sm" :disabled="!data.pagination.has_prev" @click="prevPage">
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="!data.pagination.has_prev"
+          @click="prevPage"
+        >
           Попередня
         </Button>
         <span class="text-sm text-muted-foreground">
           Сторінка {{ page }} з {{ data.pagination.total_pages }}
         </span>
-        <Button variant="outline" size="sm" :disabled="!data.pagination.has_next" @click="nextPage">
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="!data.pagination.has_next"
+          @click="nextPage"
+        >
           Наступна
         </Button>
       </div>

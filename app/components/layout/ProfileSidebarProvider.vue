@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ProfileSiteHeader from './ProfileSiteHeader.vue';
+import ProfileSiteHeader from './ProfileSiteHeader.vue'
 </script>
 
 <template>
@@ -14,6 +14,5 @@ import ProfileSiteHeader from './ProfileSiteHeader.vue';
         </div>
       </ScrollArea>
     </SidebarInset>
-
   </SidebarProvider>
 </template>

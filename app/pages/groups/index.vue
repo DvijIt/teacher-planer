@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import type { GroupWithMembers } from '~~/types'
 import { refDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
-import type { GroupWithMembers } from '~~/types'
-import { useGroupsQuery } from '~/composables/queries/useGroupsQuery'
-import { useArchiveGroupMutation } from '~/composables/mutations/useArchiveGroupMutation'
-import { useConfirm } from '~/composables/shared/useConfirm'
-import GroupList from '~/components/groups/GroupList.vue'
 import GroupForm from '~/components/groups/GroupForm.vue'
+import GroupList from '~/components/groups/GroupList.vue'
 import { Button } from '~/components/ui/button'
+import { useArchiveGroupMutation } from '~/composables/mutations/useArchiveGroupMutation'
+import { useGroupsQuery } from '~/composables/queries/useGroupsQuery'
+import { useConfirm } from '~/composables/shared/useConfirm'
 
 definePageMeta({ middleware: ['auth', 'subscription'] })
 useHead({ title: 'Групи' })
@@ -41,7 +41,8 @@ const { mutate: archiveGroup } = useArchiveGroupMutation()
 
 async function handleArchive(groupId: string) {
   const group = data.value?.find(g => g.id === groupId)
-  if (!group) return
+  if (!group)
+    return
 
   const willArchive = !group.is_archived
   const ok = await confirm({
@@ -51,7 +52,8 @@ async function handleArchive(groupId: string) {
       : `Група "${group.name}" знову з'явиться у списку активних груп.`,
     variant: willArchive ? 'destructive' : 'default',
   })
-  if (!ok) return
+  if (!ok)
+    return
 
   archiveGroup(
     { id: groupId, is_archived: willArchive },
@@ -72,14 +74,27 @@ function handleSuccess() {
   <div class="space-y-4">
     <!-- Header with Create Button -->
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold">Групи</h1>
-      <Button @click="openCreate">Додати групу</Button>
+      <h1 class="text-2xl font-bold">
+        Групи
+      </h1>
+      <Button @click="openCreate">
+        Додати групу
+      </Button>
     </div>
 
     <!-- Error State -->
     <div v-if="isError" class="rounded-lg border border-destructive bg-destructive/10 p-4">
-      <p class="text-sm text-destructive font-medium">Помилка завантаження груп</p>
-      <Button variant="outline" size="sm" class="mt-2" @click="refetch">Спробувати ще раз</Button>
+      <p class="text-sm text-destructive font-medium">
+        Помилка завантаження груп
+      </p>
+      <Button
+        variant="outline"
+        size="sm"
+        class="mt-2"
+        @click="refetch"
+      >
+        Спробувати ще раз
+      </Button>
     </div>
 
     <!-- Group List Component -->
@@ -90,7 +105,7 @@ function handleSuccess() {
       :error="null"
       @archive="handleArchive"
       @update:search="search = $event"
-      @update:includeArchived="includeArchived = $event"
+      @update:include-archived="includeArchived = $event"
     />
 
     <!-- Group Form Dialog -->

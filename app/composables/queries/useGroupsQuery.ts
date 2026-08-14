@@ -1,5 +1,5 @@
-import { queryKeys } from './keys'
 import type { GroupWithMembers } from '~~/types'
+import { queryKeys } from './keys'
 
 export interface GroupsQueryParams {
   search?: string
@@ -40,10 +40,11 @@ export function useGroupsQuery(params?: Ref<GroupsQueryParams> | ComputedRef<Gro
 
       const { data, error } = await query
 
-      if (error) throw error
+      if (error)
+        throw error
 
       // Transform data to include member_count
-      const transformedData = (data ?? []).map((group) => ({
+      const transformedData = (data ?? []).map(group => ({
         ...group,
         member_count: group.members?.length ?? 0,
       })) as GroupWithMembers[]

@@ -15,7 +15,9 @@
     "db:types": "npx supabase gen types typescript --local > types/supabase.ts",
     "db:types:remote": "npx supabase gen types typescript --linked > types/supabase.ts",
     "type-check": "vue-tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "peerDependencies": {
     "@tanstack/vue-query": "^5.101.2"
@@ -44,11 +46,13 @@
     "vaul-vue": "^0.4.1",
     "vee-validate": "^4.15.1",
     "vue": "^3.5.40",
+    "vue-calendar-core": "file:../vue-shadcn-full-calendar/packages/core",
     "vue-router": "^5.2.0",
     "vue-sonner": "^2.0.9",
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@antfu/eslint-config": "^9.3.0",
     "@iconify-json/radix-icons": "^1.2.6",
     "@iconify/vue": "^5.0.1",
     "@nuxt/test-utils": "^4.1.0",
@@ -56,6 +60,7 @@
     "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.3.3",
     "@vue/test-utils": "^2.4.11",
+    "eslint": "^10.8.1",
     "happy-dom": "^20.11.1",
     "playwright": "^1.62.1",
     "tailwindcss": "^4.3.3",
