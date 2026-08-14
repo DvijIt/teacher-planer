@@ -64,25 +64,55 @@ export function createLessonFormSchema(timeZone: string) {
         })
       }
     })
-    .transform(values => ({
-      title: values.title || null,
-      group_id: values.lesson_type === 'group' ? values.group_id : null,
-      student_id: values.lesson_type === 'student' ? values.student_id : null,
-      start_time: toIso(values.start_date, values.start_time),
-      end_time: toIso(values.end_date, values.end_time),
-      location: values.location || null,
-      is_online: values.is_online,
-      recurrence: values.recurrence,
-      recurrence_end_date: values.recurrence !== 'none' ? values.recurrence_end_date : null,
-    }))
 }
 
 type LessonFormSchema = ReturnType<typeof createLessonFormSchema>
 
 /** Значення, які редагує UI: дата й час окремими полями. */
 export type LessonFormValues = z.input<LessonFormSchema>
+
 /** Нормалізований payload: те саме, що приймають мутації. */
-export type LessonInput = z.output<LessonFormSchema>
+export interface LessonInput {
+  title: string | null
+  group_id: string | null
+  student_id: string | null
+  start_time: string
+  end_time: string
+  location: string | null
+  is_online: boolean
+  recurrence: typeof LESSON_RECURRENCES[number]
+  recurrence_end_date: string | null
+}
+
+/**
+ * Значення форми → payload мутації.
+ *
+ * Свідомо окрема функція, а не `.transform` у схемі. VeeValidate у `resetForm`
+ * проганяє значення через `schema.cast`, а `cast` у Zod-адаптері — це просто
+ * `schema.parse`. Зі схемою, що змінює форму об'єкта, кожне повторне відкриття
+ * валідної форми клало б у її стан *вихід* схеми: `start_date` зникав би
+ * зовсім, а `start_time` ставав би повним ISO. Саме так і виглядав баг —
+ * порожній вибір дати й `2026-08-14T23:30:00.000Z` у полі часу.
+ */
+export function lessonFormValuesToInput(
+  values: z.output<LessonFormSchema>,
+  timeZone: string,
+): LessonInput {
+  const toIso = (date: string, time: string) =>
+    parseDateTime(`${date}T${time}`).toDate(timeZone).toISOString()
+
+  return {
+    title: values.title || null,
+    group_id: values.lesson_type === 'group' ? values.group_id : null,
+    student_id: values.lesson_type === 'student' ? values.student_id : null,
+    start_time: toIso(values.start_date, values.start_time),
+    end_time: toIso(values.end_date, values.end_time),
+    location: values.location || null,
+    is_online: values.is_online,
+    recurrence: values.recurrence,
+    recurrence_end_date: values.recurrence !== 'none' ? values.recurrence_end_date : null,
+  }
+}
 
 export type CreateLessonPayload = LessonInput
 export type UpdateLessonPayload = { id: string } & Partial<LessonInput>

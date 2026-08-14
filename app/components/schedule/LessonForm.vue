@@ -3,7 +3,7 @@ import type { LessonFormValues, LessonInput } from '~~/types'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
-import { createLessonFormSchema } from '~~/types'
+import { createLessonFormSchema, lessonFormValuesToInput } from '~~/types'
 import CalendarDateInput from '@/components/calendar/CalendarDateInput.vue'
 import CalendarTimeInput from '@/components/calendar/CalendarTimeInput.vue'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -85,7 +85,10 @@ watch(
   initial => resetForm({ values: withFormDefaults(initial) }),
 )
 
-const onSubmit = handleSubmit(payload => emit('submit', payload))
+// Схема лише валідує й не змінює форму значень — перетворення в payload
+// робиться тут явно. Див. коментар до lessonFormValuesToInput: схема з
+// `.transform` ламала б resetForm
+const onSubmit = handleSubmit(values => emit('submit', lessonFormValuesToInput(values, props.timeZone)))
 </script>
 
 <template>
