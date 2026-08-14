@@ -19,7 +19,15 @@ export function draftToFormValues(
     lesson_type: lesson?.group_id ? 'group' : 'student',
     group_id: lesson?.group_id ?? null,
     student_id: lesson?.student_id ?? null,
-    title: draft.title ?? '',
+    // draft.title — це підпис для сітки календаря, у нього вже «зашиті»
+    // запасні варіанти (назва групи, ім'я учня, «Заняття»). Якщо його читати
+    // першим, збереження заняття без теми запише цю заглушку в БД як справжню
+    // тему. Тому коли є meta (редагування існуючого заняття), тема береться
+    // виключно з неї — навіть якщо там null (теми немає) — і `??` тут не
+    // підходить: meta.title === null теж «nullish», і `lesson?.title ?? draft.title`
+    // знову підхопив би підпис. draft.title лишається фолбеком лише для
+    // драфтів без meta (створення перетягуванням по сітці)
+    title: lesson ? (lesson.title ?? '') : (draft.title ?? ''),
     start_date: toDateInputValue(draft.startMs, timeZone),
     start_time: toTimeInputValue(draft.startMs, timeZone),
     end_date: toDateInputValue(draft.endMs, timeZone),

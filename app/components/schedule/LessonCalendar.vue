@@ -78,10 +78,16 @@ function onRangeChange({ from, to }: { from: Date, to: Date }) {
 
 async function onSubmit({ id, values }: { id?: string, values: LessonInput }) {
   try {
-    if (id)
-      await updateLesson.mutateAsync({ id, ...values })
-    else
+    if (id) {
+      // Форма ховає блок повторення в режимі редагування, але схема все одно
+      // віддає ці поля зі значеннями за замовчуванням — відправити їх означало б
+      // мовчки стерти серію. Правки серій — окрема задача.
+      const { recurrence: _recurrence, recurrence_end_date: _recurrenceEndDate, ...fields } = values
+      await updateLesson.mutateAsync({ id, ...fields })
+    }
+    else {
       await createLesson.mutateAsync(values)
+    }
 
     isEditorOpen.value = false
     toast.success(id ? 'Заняття збережено' : 'Заняття створено')

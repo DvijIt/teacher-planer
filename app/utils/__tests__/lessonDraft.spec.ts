@@ -73,4 +73,20 @@ describe('draftToFormValues', () => {
 
     expect(values.is_online).toBe(false)
   })
+
+  it('бере тему з meta, а не з підпису події', () => {
+    // draft.title — це підпис для сітки, у ньому вже «зашиті» запасні варіанти
+    // (назва групи, ім'я учня, «Заняття»). Якби форма читала його, збереження
+    // заняття без теми записало б заглушку в базу як справжню тему.
+    const values = draftToFormValues(
+      makeDraft({
+        id: 'lesson-1',
+        title: 'Заняття',
+        meta: { group_id: 'group-1', title: null } as LessonWithTarget,
+      }),
+      TZ,
+    )
+
+    expect(values.title).toBe('')
+  })
 })
