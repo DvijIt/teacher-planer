@@ -1,5 +1,5 @@
-import { queryKeys } from '~/composables/queries/keys'
 import type { AddStudentToGroupPayload, GroupStudent } from '~~/types'
+import { queryKeys } from '~/composables/queries/keys'
 
 export function useAddStudentToGroupMutation() {
   const supabase = useSupabaseClient()
@@ -17,7 +17,8 @@ export function useAddStudentToGroupMutation() {
         .select()
         .single()
 
-      if (error) throw error
+      if (error)
+        throw error
       return data
     },
     onSuccess: (data) => {

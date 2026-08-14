@@ -1,5 +1,5 @@
-import { queryKeys } from '~/composables/queries/keys'
 import type { PaginatedResponse, StudentsQueryParams, StudentWithGroups } from '~~/types'
+import { queryKeys } from '~/composables/queries/keys'
 
 export function useStudentsQuery(params: Ref<StudentsQueryParams>) {
   const supabase = useSupabaseClient()
@@ -24,7 +24,8 @@ export function useStudentsQuery(params: Ref<StudentsQueryParams>) {
       }
 
       const { data, error, count } = await query
-      if (error) throw error
+      if (error)
+        throw error
 
       const total = count ?? 0
 

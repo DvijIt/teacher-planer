@@ -10,6 +10,11 @@ export interface DateRangeParams {
   to?: string
 }
 
+export interface GroupsQueryParams extends PaginationParams {
+  search?: string
+  include_archived?: boolean
+}
+
 export interface StudentsQueryParams extends PaginationParams {
   search?: string
   group_id?: string

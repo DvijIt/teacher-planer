@@ -15,15 +15,22 @@ export function useScheduleQuery(params: Ref<ScheduleQueryParams>) {
         .eq('teacher_id', user.value!.sub)
         .order('start_time', { ascending: true })
 
-      if (group_id) query = query.eq('group_id', group_id)
-      if (student_id) query = query.eq('student_id', student_id)
-      if (from) query = query.gte('start_time', from)
-      if (to) query = query.lte('start_time', to)
-      if (!include_cancelled) query = query.eq('is_cancelled', false)
-      if (limit) query = query.limit(limit)
+      if (group_id)
+        query = query.eq('group_id', group_id)
+      if (student_id)
+        query = query.eq('student_id', student_id)
+      if (from)
+        query = query.gte('start_time', from)
+      if (to)
+        query = query.lte('start_time', to)
+      if (!include_cancelled)
+        query = query.eq('is_cancelled', false)
+      if (limit)
+        query = query.limit(limit)
 
       const { data, error } = await query
-      if (error) throw error
+      if (error)
+        throw error
 
       // Supabase повертає null для відсутнього embed-а, а LessonWithTarget
       // очікує undefined — нормалізуємо, а не послаблюємо тип

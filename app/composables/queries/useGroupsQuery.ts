@@ -1,17 +1,12 @@
-import type { GroupWithMembers } from '~~/types'
+import type { GroupsQueryParams, GroupWithMembers } from '~~/types'
 import { queryKeys } from './keys'
 
-export interface GroupsQueryParams {
-  search?: string
-  include_archived?: boolean
-}
-
-export function useGroupsQuery(params?: Ref<GroupsQueryParams> | ComputedRef<GroupsQueryParams>) {
+export function useGroupsQuery(params: Ref<GroupsQueryParams>) {
   const supabase = useSupabaseClient()
   const user = useSupabaseUser()
 
   return useQuery({
-    queryKey: computed(() => queryKeys.groups.list(params?.value)),
+    queryKey: computed(() => queryKeys.groups.list(params.value)),
     queryFn: async (): Promise<GroupWithMembers[]> => {
       let query = supabase
         .from('groups')
