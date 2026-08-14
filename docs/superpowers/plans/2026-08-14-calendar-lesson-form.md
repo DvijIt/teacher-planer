@@ -1595,8 +1595,10 @@ const props = withDefaults(
 
 const timeZone = getLocalTimeZone()
 
-// CalendarDateInput/CalendarTimeInput усередині шторки живуть поза піддеревом
-// CalendarRoot, тож без цього рядка вони показали б англійські підписи
+// Шторка — сусід CalendarRoot, а не його нащадок, тож CalendarDateInput/
+// CalendarTimeInput усередині неї беруть словник саме звідси. Самому ж
+// CalendarRoot словник треба передати пропом: він безумовно re-provide-ить
+// власний, змерджений з англійськими дефолтами, і цей provide перекриває
 provideCalendarMessages(() => ukCalendarMessages)
 
 const dateRange = ref({
@@ -1713,6 +1715,7 @@ function onError({ message }: { action: CalendarEventAction, message: string }) 
       :events="events"
       :locale="locale"
       :time-zone="timeZone"
+      :messages="ukCalendarMessages"
       @open-editor="onOpenEditor"
       @range-change="onRangeChange"
       @move="onMove"
