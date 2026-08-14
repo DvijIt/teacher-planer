@@ -235,14 +235,18 @@ export function occurrences(params: {
 }): number[] {
   const { startMs, recurrence, untilMs, timeZone } = params
   const step = STEP[recurrence]
+  const start = toCalendarDateTime(fromDate(new Date(startMs), timeZone))
   const result: number[] = []
 
-  // ZonedDateTime.add сам притискає 31 число до кінця короткого місяця
-  // (31 січня + 1 місяць = 28 лютого) — рівно та поведінка, якої ми хочемо
-  let current = toCalendarDateTime(fromDate(new Date(startMs), timeZone))
-
-  while (true) {
-    current = current.add(step)
+  // Кожне повторення рахується від ПОЧАТКОВОЇ дати, а не від попереднього.
+  // Накопичувальне додавання втрачає якір числа: 31 січня + місяць = 28 лютого
+  // (притискання коректне), але 28 лютого + місяць = 28 березня, і серія
+  // назавжди з'їжджає на 28-ме. Від початку ж 31 січня + 2 місяці = 31 березня
+  for (let index = 1; ; index++) {
+    const current = start.add({
+      days: (step.days ?? 0) * index,
+      months: (step.months ?? 0) * index,
+    })
     const ms = current.toDate(timeZone).getTime()
     if (ms >= untilMs)
       break
