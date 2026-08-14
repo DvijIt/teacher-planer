@@ -19,11 +19,16 @@ const props = withDefaults(
 
 const timeZone = getLocalTimeZone()
 
+// Словник бібліотеки говорить про «події», а тут у вчителя тільки заняття —
+// кнопка створення в шапці має називатися доменним словом, бо вона замінила
+// сторінкову «+ Нове заняття» і лишилась єдиним способом створити заняття з тулбару
+const calendarMessages = { ...ukCalendarMessages, createEvent: 'Заняття' }
+
 // CalendarRoot перекриває повідомлення для свого піддерева власним provide,
 // який мерджиться з англійськими дефолтами, — тому йому словник передається
 // окремо пропом нижче. А цей provide покриває шторку: вона сусід CalendarRoot,
 // а не його нащадок, і без цього рядка її поля дати/часу лишились би англійськими
-provideCalendarMessages(() => ukCalendarMessages)
+provideCalendarMessages(() => calendarMessages)
 
 const dateRange = ref({
   from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
@@ -153,7 +158,7 @@ function onError({ message }: { action: CalendarEventAction, message: string }) 
       :events="events"
       :locale="locale"
       :time-zone="timeZone"
-      :messages="ukCalendarMessages"
+      :messages="calendarMessages"
       @open-editor="onOpenEditor"
       @range-change="onRangeChange"
       @move="onMove"
