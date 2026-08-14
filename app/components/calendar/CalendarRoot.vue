@@ -1,13 +1,11 @@
 <script setup lang="ts" generic="TMeta">
 import type { CalendarDay, CalendarEvent, CalendarEventAction, CalendarMessages, CalendarView, DeepPartial, EventDraft, EventSegment, NormalizedEvent, SlotDraft } from 'vue-calendar-core'
-import type { Lesson } from '~~/types'
 import { getLocalTimeZone, today } from '@internationalized/date'
 import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue'
 import { computed, nextTick, shallowRef, watch } from 'vue'
 import { DEFAULT_EVENT_MINUTES, MS_PER_MINUTE, msToPercent, provideCalendarMessages, snapMs, useCalendarEvents, useCalendarGrid } from 'vue-calendar-core'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import CalendarEventForm from './CalendarEventForm.vue'
 import CalendarEventPopover from './CalendarEventPopover.vue'
 import CalendarMonthView from './CalendarMonthView.vue'
 import CalendarTimeGridView from './CalendarTimeGridView.vue'
@@ -20,20 +18,18 @@ const props = withDefaults(
     dayEndHour?: number
     events: CalendarEvent<TMeta>[]
     messages?: DeepPartial<CalendarMessages>
-    builtInEditor?: boolean
   }>(),
   {
     timeZone: undefined,
     dayStartHour: 0,
     dayEndHour: 24,
     messages: undefined,
-    builtInEditor: true,
   },
 )
 
 const emit = defineEmits<{
   'range-change': [payload: { from: Date, to: Date }]
-  'save': [payload: { event: CalendarEvent<TMeta>, isNew: boolean, commit: () => void, reject: () => void }]
+  'open-editor': [draft: EventDraft<TMeta>]
   'move': [payload: { id: string, startMs: number, endMs: number, commit: () => void, reject: () => void }]
   'remove': [payload: { id: string, commit: () => void, reject: () => void }]
   'error': [payload: { action: CalendarEventAction, message: string }]
@@ -96,8 +92,6 @@ const selectedRect = shallowRef<DOMRect | null>(null)
 
 function onSelectEvent({ event, rect }: { event: NormalizedEvent<TMeta>, rect: DOMRect }) {
   emit('event-click', { event, rect })
-  if (!props.builtInEditor)
-    return
 
   selectedEvent.value = event
   selectedRect.value = rect
@@ -109,15 +103,9 @@ function onSelectDay(day: CalendarDay) {
   view.value = 'day'
 }
 
-const isFormOpen = shallowRef(false)
-const formDraft = shallowRef<EventDraft | null>(null)
-
 function onCreateInSlot(draft: SlotDraft) {
   emit('slot-select', draft)
-  if (!props.builtInEditor)
-    return
-
-  openForm({ title: '', color: 'blue', startMs: draft.startMs, endMs: draft.endMs })
+  emit('open-editor', { title: '', color: 'blue', startMs: draft.startMs, endMs: draft.endMs })
 }
 
 function onCreateFromHeader() {
@@ -131,15 +119,12 @@ function onCreateFromHeader() {
   const endMs = startMs + DEFAULT_EVENT_MINUTES * MS_PER_MINUTE
 
   emit('slot-select', { dayKey: reference.key, startMs, endMs })
-  if (!props.builtInEditor)
-    return
-
-  openForm({ title: '', color: 'blue', startMs, endMs })
+  emit('open-editor', { title: '', color: 'blue', startMs, endMs })
 }
 
-function onEditEvent(event: NormalizedEvent<unknown>) {
+function onEditEvent(event: NormalizedEvent<TMeta>) {
   isPopoverOpen.value = false
-  openForm({
+  emit('open-editor', {
     id: event.id,
     title: event.title,
     description: event.description,
@@ -147,32 +132,9 @@ function onEditEvent(event: NormalizedEvent<unknown>) {
     color: event.color,
     startMs: event.startMs,
     endMs: event.endMs,
-  })
-}
-
-function openForm(draft: EventDraft) {
-  formDraft.value = draft
-  isFormOpen.value = true
-}
-
-function onSubmitEvent(event: CalendarEvent<Lesson>) {
-  console.log({ event })
-  const previous = events.items.value.get(event.id)
-  const isNew = !previous
-
-  const merged = { ...event, meta: previous?.meta } as CalendarEvent<TMeta>
-  events.upsert(merged)
-
-  emit('save', {
-    event: merged,
-    isNew,
-    commit: () => { },
-    reject: () => {
-      if (previous)
-        events.upsert(previous)
-      else events.remove(event.id)
-      notifyError('save')
-    },
+    // без цього редагування втрачало б group_id/student_id і мовчки
+    // перетворювало групове заняття на індивідуальне
+    meta: event.meta,
   })
 }
 
@@ -324,23 +286,12 @@ const scrollToPercent = computed(() => {
     </CalendarTimeGridView>
 
     <CalendarEventPopover
-      v-if="builtInEditor"
       v-model:open="isPopoverOpen"
       :event="selectedEvent"
       :anchor="selectedRect"
       :locale="locale"
       :time-zone="timeZone"
-      @edit="onEditEvent"
-      @remove="onRemoveEvent"
-    />
-
-    <CalendarEventForm
-      v-if="builtInEditor"
-      v-model:open="isFormOpen"
-      :draft="formDraft"
-      :time-zone="timeZone"
-      :locale="locale"
-      @submit="onSubmitEvent"
+      @edit="(event: NormalizedEvent) => onEditEvent(event as NormalizedEvent<TMeta>)"
       @remove="onRemoveEvent"
     />
   </div>
