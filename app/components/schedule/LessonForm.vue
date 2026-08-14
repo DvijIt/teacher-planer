@@ -1,249 +1,305 @@
 <script setup lang="ts">
-import type { LessonFormData } from '~~/types'
+import type { LessonFormValues, LessonInput } from '~~/types'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
-import { ref } from 'vue'
-import { LessonFormSchema } from '~~/types'
+import { computed, ref, watch } from 'vue'
+import { createLessonFormSchema } from '~~/types'
+import CalendarDateInput from '@/components/calendar/CalendarDateInput.vue'
+import CalendarTimeInput from '@/components/calendar/CalendarTimeInput.vue'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-interface Props {
-  initialData?: Partial<LessonFormData>
-  isSubmitting?: boolean
+const props = withDefaults(
+  defineProps<{
+    initialValues?: Partial<LessonFormValues>
+    timeZone: string
+    locale: string
+    /** У режимі редагування блок повторення прихований: серії правляться окремо. */
+    mode?: 'create' | 'edit'
+    /** Дозволяє сабмітити форму кнопкою, що живе поза нею. */
+    formId?: string
+  }>(),
+  { initialValues: undefined, mode: 'create', formId: 'lesson-form' },
+)
+
+const emit = defineEmits<{ submit: [payload: LessonInput] }>()
+
+// limit за замовчуванням — 20, тож без явного значення селект показав би
+// лише перших два десятки учнів
+const groups = useGroupsQuery(ref({}))
+const students = useStudentsQuery(ref({ limit: 200 }))
+
+const RECURRENCE_OPTIONS = [
+  { value: 'none', label: 'Немає' },
+  { value: 'daily', label: 'Щодня' },
+  { value: 'weekly', label: 'Щотижня' },
+  { value: 'biweekly', label: 'Раз на два тижні' },
+  { value: 'monthly', label: 'Щомісяця' },
+]
+
+function withFormDefaults(values?: Partial<LessonFormValues>): LessonFormValues {
+  return {
+    lesson_type: values?.lesson_type ?? 'student',
+    group_id: values?.group_id ?? null,
+    student_id: values?.student_id ?? null,
+    title: values?.title ?? '',
+    start_date: values?.start_date ?? '',
+    start_time: values?.start_time ?? '',
+    end_date: values?.end_date ?? '',
+    end_time: values?.end_time ?? '',
+    location: values?.location ?? null,
+    is_online: values?.is_online ?? true,
+    recurrence: values?.recurrence ?? 'none',
+    recurrence_end_date: values?.recurrence_end_date ?? null,
+  }
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  isSubmitting: false,
+const { handleSubmit, resetForm, values } = useForm({
+  validationSchema: computed(() => toTypedSchema(createLessonFormSchema(props.timeZone))),
+  initialValues: withFormDefaults(props.initialValues),
 })
 
-const emit = defineEmits<{
-  submit: [payload: LessonFormData]
-  cancel: []
-}>()
+/**
+ * Драфт приходить новий при кожному відкритті форми, а `useForm` читає
+ * `initialValues` лише раз — без цього watch друге відкриття показувало б
+ * дані першого заняття.
+ */
+watch(
+  () => props.initialValues,
+  initial => resetForm({ values: withFormDefaults(initial) }),
+)
 
-const groups = useGroupsQuery(ref({}))
-const students = useStudentsQuery(ref({}))
-
-const lessonType = ref<'group' | 'student'>(props.initialData?.group_id ? 'group' : 'student')
-
-const { values, errors, isFieldTouched, setFieldTouched, handleSubmit } = useForm({
-  validationSchema: toTypedSchema(LessonFormSchema),
-  initialValues: {
-    title: props.initialData?.title ?? '',
-    group_id: props.initialData?.group_id ?? null,
-    student_id: props.initialData?.student_id ?? null,
-    start_time: props.initialData?.start_time?.toString() ?? '',
-    end_time: props.initialData?.end_time?.toString() ?? '',
-    location: props.initialData?.location ?? null,
-    is_online: props.initialData?.is_online ?? true,
-    recurrence: props.initialData?.recurrence ?? 'none',
-    recurrence_end_date: props.initialData?.recurrence_end_date ?? null,
-  },
-})
-
-const onSubmit = handleSubmit((formData) => {
-  const payload: LessonFormData = {
-    ...formData,
-    group_id: lessonType.value === 'group' ? formData.group_id : null,
-    student_id: lessonType.value === 'student' ? formData.student_id : null,
-  }
-
-  emit('submit', payload)
-})
+const onSubmit = handleSubmit(payload => emit('submit', payload))
 </script>
 
 <template>
-  <div class="space-y-4">
-    <form class="space-y-4" @submit.prevent="onSubmit">
-      <!-- Group/Student selector (XOR) -->
-      <div class="space-y-2">
-        <label class="block text-sm font-medium">Тип заняття</label>
-        <div class="flex gap-2">
-          <label class="flex items-center gap-2">
-            <input
-              v-model="lessonType"
-              type="radio"
-              value="group"
-              class="rounded border-gray-300"
+  <form :id="formId" class="space-y-4" @submit="onSubmit">
+    <FormField v-slot="{ value, handleChange }" name="lesson_type">
+      <FormItem>
+        <FormLabel>Тип заняття</FormLabel>
+        <FormControl>
+          <RadioGroup
+            :model-value="value"
+            orientation="horizontal"
+            class="flex gap-4"
+            @update:model-value="handleChange"
+          >
+            <div class="flex items-center gap-2">
+              <RadioGroupItem id="lesson-type-group" value="group" />
+              <Label for="lesson-type-group">Групове</Label>
+            </div>
+            <div class="flex items-center gap-2">
+              <RadioGroupItem id="lesson-type-student" value="student" />
+              <Label for="lesson-type-student">Індивідуальне</Label>
+            </div>
+          </RadioGroup>
+        </FormControl>
+        <FormMessage />
+      </FormItem>
+    </FormField>
+
+    <FormField v-if="values.lesson_type === 'group'" v-slot="{ value, handleChange }" name="group_id">
+      <FormItem>
+        <FormLabel>Група</FormLabel>
+        <Select :model-value="value ?? undefined" @update:model-value="handleChange">
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Оберіть групу" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem v-for="group in groups.data.value ?? []" :key="group.id" :value="group.id">
+              {{ group.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <FormMessage />
+      </FormItem>
+    </FormField>
+
+    <FormField v-else v-slot="{ value, handleChange }" name="student_id">
+      <FormItem>
+        <FormLabel>Учень</FormLabel>
+        <Select :model-value="value ?? undefined" @update:model-value="handleChange">
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Оберіть учня" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="student in students.data.value?.data ?? []"
+              :key="student.id"
+              :value="student.id"
             >
-            <span>Групове</span>
-          </label>
-          <label class="flex items-center gap-2">
-            <input
-              v-model="lessonType"
-              type="radio"
-              value="student"
-              class="rounded border-gray-300"
-            >
-            <span>Індивідуальне</span>
-          </label>
-        </div>
-      </div>
+              {{ student.first_name }} {{ student.last_name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <FormMessage />
+      </FormItem>
+    </FormField>
 
-      <!-- Group selector (conditional) -->
-      <div v-if="lessonType === 'group'" class="space-y-1">
-        <label for="group" class="block text-sm font-medium">Група</label>
-        <select
-          id="group"
-          v-model="values.group_id"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          @blur="setFieldTouched('group_id', true)"
-        >
-          <option value="">
-            Виберіть групу
-          </option>
-          <option v-for="group in groups.data?.value || []" :key="group.id" :value="group.id">
-            {{ group.name }}
-          </option>
-        </select>
-        <span v-if="errors.group_id && isFieldTouched('group_id')" class="text-sm text-red-500">
-          {{ errors.group_id }}
-        </span>
-      </div>
+    <FormField v-slot="{ componentField }" name="title">
+      <FormItem>
+        <FormLabel>Тема (опційно)</FormLabel>
+        <FormControl>
+          <Input v-bind="componentField" placeholder="напр. математика (дроби)" />
+        </FormControl>
+        <FormMessage />
+      </FormItem>
+    </FormField>
 
-      <!-- Student selector (conditional) -->
-      <div v-if="lessonType === 'student'" class="space-y-1">
-        <label for="student" class="block text-sm font-medium">Учень</label>
-        <select
-          id="student"
-          v-model="values.student_id"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          @blur="setFieldTouched('student_id', true)"
-        >
-          <option value="">
-            Виберіть учня
-          </option>
-          <option v-for="student in students.data?.value?.data || []" :key="student.id" :value="student.id">
-            {{ student.first_name }} {{ student.last_name }}
-          </option>
-        </select>
-        <span v-if="errors.student_id && isFieldTouched('student_id')" class="text-sm text-red-500">
-          {{ errors.student_id }}
-        </span>
+    <fieldset class="space-y-2">
+      <legend class="mb-2 text-sm font-medium">
+        Початок
+      </legend>
+      <div class="grid grid-cols-[1fr_9rem] gap-2">
+        <FormField v-slot="{ value, handleChange }" name="start_date">
+          <FormItem>
+            <FormControl>
+              <CalendarDateInput
+                :model-value="value"
+                :locale="locale"
+                label="Дата початку"
+                @update:model-value="handleChange"
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ value, handleChange }" name="start_time">
+          <FormItem>
+            <FormControl>
+              <CalendarTimeInput
+                :model-value="value"
+                label="Час початку"
+                @update:model-value="handleChange"
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
       </div>
+    </fieldset>
 
-      <!-- Title (optional) -->
-      <div class="space-y-1">
-        <label for="title" class="block text-sm font-medium">Тема (опційно)</label>
-        <input
-          id="title"
-          v-model="values.title"
-          type="text"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          placeholder="Наприклад: граматика"
-          @blur="setFieldTouched('title', true)"
-        >
-        <span v-if="errors.title && isFieldTouched('title')" class="text-sm text-red-500">
-          {{ errors.title }}
-        </span>
+    <fieldset class="space-y-2">
+      <legend class="mb-2 text-sm font-medium">
+        Кінець
+      </legend>
+      <div class="grid grid-cols-[1fr_9rem] gap-2">
+        <FormField v-slot="{ value, handleChange }" name="end_date">
+          <FormItem>
+            <FormControl>
+              <CalendarDateInput
+                :model-value="value"
+                :locale="locale"
+                label="Дата завершення"
+                @update:model-value="handleChange"
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ value, handleChange }" name="end_time">
+          <FormItem>
+            <FormControl>
+              <CalendarTimeInput
+                :model-value="value"
+                label="Час завершення"
+                @update:model-value="handleChange"
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
       </div>
+    </fieldset>
 
-      <!-- Start time -->
-      <div class="space-y-1">
-        <label for="start_time" class="block text-sm font-medium">Час початку</label>
-        <input
-          id="start_time"
-          v-model="values.start_time"
-          type="datetime-local"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          @blur="setFieldTouched('start_time', true)"
-        >
-        <span v-if="errors.start_time && isFieldTouched('start_time')" class="text-sm text-red-500">
-          {{ errors.start_time }}
-        </span>
-      </div>
+    <FormField v-slot="{ componentField }" name="location">
+      <FormItem>
+        <FormLabel>Локація (опційно)</FormLabel>
+        <FormControl>
+          <Input v-bind="componentField" placeholder="Адреса або посилання (Zoom, Meet)" />
+        </FormControl>
+        <FormMessage />
+      </FormItem>
+    </FormField>
 
-      <!-- End time -->
-      <div class="space-y-1">
-        <label for="end_time" class="block text-sm font-medium">Час завершення</label>
-        <input
-          id="end_time"
-          v-model="values.end_time"
-          type="datetime-local"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          @blur="setFieldTouched('end_time', true)"
-        >
-        <span v-if="errors.end_time && isFieldTouched('end_time')" class="text-sm text-red-500">
-          {{ errors.end_time }}
-        </span>
-      </div>
+    <FormField v-slot="{ value, handleChange }" name="is_online">
+      <FormItem>
+        <FormControl>
+          <div class="flex items-center gap-3">
+            <Checkbox
+              id="is_online"
+              :model-value="value"
+              @update:model-value="handleChange"
+            />
+            <Label for="is_online">Онлайн</Label>
+          </div>
+        </FormControl>
+        <FormMessage />
+      </FormItem>
+    </FormField>
 
-      <!-- Location (optional) -->
-      <div class="space-y-1">
-        <label for="location" class="block text-sm font-medium">Локація (опційно)</label>
-        <input
-          id="location"
-          v-model="values.location"
-          type="text"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-          placeholder="Адреса або посилання (Zoom, Meet)"
-          @blur="setFieldTouched('location', true)"
-        >
-      </div>
+    <template v-if="mode === 'create'">
+      <FormField v-slot="{ value, handleChange }" name="recurrence">
+        <FormItem>
+          <FormLabel>Повторення</FormLabel>
+          <Select :model-value="value" @update:model-value="handleChange">
+            <FormControl>
+              <SelectTrigger class="w-full">
+                <SelectValue />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem
+                v-for="option in RECURRENCE_OPTIONS"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <FormMessage />
+        </FormItem>
+      </FormField>
 
-      <!-- Online toggle -->
-      <div class="flex items-center gap-2">
-        <input
-          id="is_online"
-          v-model="values.is_online"
-          type="checkbox"
-          class="rounded border-gray-300"
-        >
-        <label for="is_online" class="text-sm">Онлайн</label>
-      </div>
-
-      <!-- Recurrence -->
-      <div class="space-y-1">
-        <label for="recurrence" class="block text-sm font-medium">Повторення</label>
-        <select
-          id="recurrence"
-          v-model="values.recurrence"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-        >
-          <option value="none">
-            Немає
-          </option>
-          <option value="daily">
-            Щодня
-          </option>
-          <option value="weekly">
-            Щотижня
-          </option>
-          <option value="biweekly">
-            Раз на два тижні
-          </option>
-          <option value="monthly">
-            Щомісяця
-          </option>
-        </select>
-      </div>
-
-      <!-- Recurrence end date (conditional) -->
-      <div v-if="values.recurrence !== 'none'" class="space-y-1">
-        <label for="recurrence_end_date" class="block text-sm font-medium">Дата завершення повторення (опційно)</label>
-        <input
-          id="recurrence_end_date"
-          v-model="values.recurrence_end_date"
-          type="date"
-          class="block w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
-        >
-      </div>
-
-      <!-- Actions -->
-      <div class="flex justify-end gap-2">
-        <button
-          type="button"
-          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 dark:border-gray-600 dark:text-gray-300"
-          @click="$emit('cancel')"
-        >
-          Скасувати
-        </button>
-        <button
-          type="submit"
-          :disabled="isSubmitting"
-          class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-        >
-          {{ isSubmitting ? 'Збереження...' : 'Зберегти' }}
-        </button>
-      </div>
-    </form>
-  </div>
+      <FormField
+        v-if="values.recurrence !== 'none'"
+        v-slot="{ value, handleChange }"
+        name="recurrence_end_date"
+      >
+        <FormItem>
+          <FormLabel>Повторювати до</FormLabel>
+          <FormControl>
+            <CalendarDateInput
+              :model-value="value ?? undefined"
+              :locale="locale"
+              label="Дата завершення повторення"
+              @update:model-value="handleChange"
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+    </template>
+  </form>
 </template>
