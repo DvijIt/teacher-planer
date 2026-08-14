@@ -1,4 +1,4 @@
-import type { SubscriptionPlan, LessonRecurrence, HomeworkStatus } from './enums'
+import type { HomeworkStatus, SubscriptionPlan } from './enums'
 
 export interface PaginationParams {
   page?: number
@@ -111,18 +111,6 @@ export interface UpdateLessonsBalancePayload {
   group_student_id?: string
   student_id?: string
   balance: number
-}
-
-export interface CreateLessonPayload {
-  group_id?: string
-  student_id?: string
-  title?: string
-  start_time: string
-  end_time: string
-  location?: string
-  is_online?: boolean
-  recurrence?: LessonRecurrence
-  recurrence_end_date?: string
 }
 
 export interface CreateHomeworkPayload {
