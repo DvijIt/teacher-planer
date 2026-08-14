@@ -441,6 +441,20 @@ describe('patchScheduleCaches', () => {
     expect(queryClient.getQueryData(queryKeys.schedule.list(otherFilters))).toHaveLength(0)
   })
 
+  it('не чіпає кеші розкладу з іншою формою ключа', () => {
+    const queryClient = new QueryClient()
+    const byGroup = queryKeys.schedule.byGroup('group-2')
+    queryClient.setQueryData(byGroup, [])
+    queryClient.setQueryData(queryKeys.schedule.list({}), [])
+
+    // ключі byGroup/byStudent/range не несуть фільтрів у третьому сегменті,
+    // тож патчити їх наосліп означало б класти заняття в чужий кеш
+    patchScheduleCaches(queryClient, lessons => [...lessons, makeLesson()])
+
+    expect(queryClient.getQueryData(byGroup)).toHaveLength(0)
+    expect(queryClient.getQueryData(queryKeys.schedule.list({}))).toHaveLength(1)
+  })
+
   it('не чіпає кеші поза розкладом', () => {
     const queryClient = new QueryClient()
     queryClient.setQueryData(queryKeys.groups.lists(), ['untouched'])
@@ -531,12 +545,15 @@ function filtersFromKey(key: QueryKey): ScheduleQueryParams | undefined {
     : undefined
 }
 
-/** Патчить усі кеші розкладу і повертає snapshot для відкату. */
+/** Патчить кеші розкладу і повертає snapshot для відкату. */
 export function patchScheduleCaches(
   queryClient: QueryClient,
   patch: (lessons: Lesson[], filters?: ScheduleQueryParams) => Lesson[],
 ): ScheduleSnapshot {
-  const snapshot = queryClient.getQueriesData<Lesson[]>({ queryKey: queryKeys.schedule.all })
+  // Саме `lists()`, а не `all`: лише ключі форми `['schedule', 'list', filters]`
+  // несуть фільтри в третьому сегменті. У `range`/`byGroup`/`byStudent` там
+  // зовсім інше, і патч наосліп поклав би заняття в чужий кеш.
+  const snapshot = queryClient.getQueriesData<Lesson[]>({ queryKey: queryKeys.schedule.lists() })
 
   for (const [key, lessons] of snapshot) {
     if (!lessons)
@@ -564,7 +581,7 @@ export function restoreScheduleCaches(
 npx vitest run app/utils/__tests__/scheduleCache.spec.ts
 ```
 
-Очікувано: PASS, 10 тестів.
+Очікувано: PASS, 11 тестів.
 
 - [ ] **Step 5: Закомітити**
 
