@@ -32,6 +32,7 @@
 | `server/utils/__tests__/recurrence.spec.ts` (C) | Тести генератора: ритми, DST, кінець місяця, межі |
 | `server/api/schedule/sync-series.post.ts` (C) | Ендпоінт синхронізації серії з авторизацією |
 | `server/api/schedule/generate.post.ts` (D) | Видаляється — його замінює `sync-series` |
+| `supabase/migrations/006_sync_lesson_series.sql` (C) | SQL-функція: видалення й вставка однією транзакцією |
 | `app/utils/lessonDraft.ts` (M) | `recurrence` з `meta`; `defaultRecurrenceEndDate` |
 | `app/utils/__tests__/lessonDraft.spec.ts` (M) | Тести на нову поведінку повторення |
 | `app/components/schedule/LessonForm.vue` (M) | Показати блок повторення й у режимі редагування |
@@ -299,7 +300,7 @@ EOF
 - Consumes: `occurrences` (Task 1); `useServerSupabase`, `getServerUser` з `server/utils/supabase.ts`
 - Produces: `POST /api/schedule/sync-series`, тіло `{ lesson_id: string }`, відповідь `{ created: number, deleted: number, kept: number }`
 
-Тестів у цій задачі немає: ендпоінт ходить у базу, а в проєкті немає інфраструктури для інтеграційних серверних тестів і заводити її заради однієї задачі — окрема робота. Уся арифметика вже покрита в Task 1; решта перевіряється сценаріями ручного прогону в Task 6.
+Тестів у цій задачі немає: ендпоінт ходить у базу, а в проєкті немає інфраструктури для інтеграційних серверних тестів і заводити її заради однієї задачі — окрема робота. Уся арифметика вже покрита в Task 1; решта перевіряється сценаріями ручного прогону в Task 7.
 
 - [ ] **Step 1: Створити `server/api/schedule/sync-series.post.ts`**
 
@@ -431,7 +432,7 @@ export default defineEventHandler(async (event) => {
 
 - [ ] **Step 2: Видалити старий ендпоінт**
 
-Спершу переконатися, що на нього більше ніхто не посилається, крім мутацій, які лагодить Task 5:
+Спершу переконатися, що на нього більше ніхто не посилається, крім мутацій, які лагодить Task 6:
 
 ```bash
 grep -rn "schedule/generate" app server
@@ -483,7 +484,180 @@ EOF
 
 ---
 
-### Task 3: Повторення в значеннях форми
+### Task 3: Атомарна перебудова через функцію в БД
+
+**Files:**
+- Create: `supabase/migrations/006_sync_lesson_series.sql`
+- Modify: `server/api/schedule/sync-series.post.ts`
+
+**Interfaces:**
+- Consumes: `occurrences` (Task 1); ендпоінт із Task 2
+- Produces: SQL-функція `public.sync_lesson_series(p_lesson_id uuid, p_occurrences timestamptz[])`, що повертає рядок `(created int, deleted int, kept int)`
+
+**Навіщо:** зараз ендпоінт робить видалення й вставку двома окремими запитами. Якщо видалення пройшло, а вставка впала, у вчителя лишається серія з видаленим майбутнім і нічим натомість — тихо втрачені заняття. Обидві операції переїжджають в одну транзакцію Postgres.
+
+Арифметика дат лишається в TypeScript: у функцію передається вже готовий список моментів. Так `occurrences` і його вісім тестів лишаються єдиним місцем, де живе логіка ритмів, а SQL відповідає лише за атомарність.
+
+- [ ] **Step 1: Написати міграцію**
+
+Створити `supabase/migrations/006_sync_lesson_series.sql`:
+
+```sql
+-- Перебудова серії занять однією транзакцією.
+--
+-- Видалення й вставка мусять бути неподільними: якщо між ними станеться збій,
+-- у вчителя зникає майбутнє серії й нічим не заміщується. Дати рахує клієнт
+-- (server/utils/recurrence.ts) — сюди приходить готовий список, щоб логіка
+-- ритмів лишалась в одному місці з її тестами.
+--
+-- Функція навмисно НЕ security definer: виклик іде або з service-role ключа
+-- (ендпоінт, який уже перевірив власника), або від імені вчителя, і тоді RLS
+-- на lessons сама не дасть зачепити чужу серію.
+create or replace function public.sync_lesson_series(
+  p_lesson_id uuid,
+  p_occurrences timestamptz[]
+)
+returns table (created int, deleted int, kept int)
+language plpgsql
+as $$
+declare
+  v_head public.lessons%rowtype;
+  v_deleted int := 0;
+  v_created int := 0;
+  v_kept int := 0;
+begin
+  -- for update: паралельний виклик для тієї самої серії чекає, а не змагається
+  select * into v_head from public.lessons where id = p_lesson_id for update;
+
+  if not found then
+    raise exception 'Lesson % not found', p_lesson_id using errcode = 'no_data_found';
+  end if;
+
+  -- updated_at = created_at означає «заняття ніхто не редагував»: тригер
+  -- update_lessons_updated_at піднімає updated_at на будь-який UPDATE, а
+  -- скасування — це теж UPDATE, тож скасовані заняття тут не зачіпаються
+  delete from public.lessons
+  where parent_lesson_id = v_head.id
+    and start_time > now()
+    and updated_at = created_at;
+
+  get diagnostics v_deleted = row_count;
+
+  select count(*) into v_kept
+  from public.lessons
+  where parent_lesson_id = v_head.id
+    and start_time > now();
+
+  insert into public.lessons (
+    teacher_id, group_id, student_id, title,
+    start_time, end_time, location, is_online,
+    recurrence, parent_lesson_id, is_cancelled
+  )
+  select
+    v_head.teacher_id, v_head.group_id, v_head.student_id, v_head.title,
+    occ, occ + (v_head.end_time - v_head.start_time),
+    v_head.location, v_head.is_online,
+    'none', v_head.id, false
+  from unnest(p_occurrences) as occ
+  where occ > now()
+    and not exists (
+      select 1 from public.lessons c
+      where c.parent_lesson_id = v_head.id
+        and c.start_time = occ
+    );
+
+  get diagnostics v_created = row_count;
+
+  return query select v_created, v_deleted, v_kept;
+end;
+$$;
+```
+
+Зверни увагу на два запобіжники, що дублюють клієнтські навмисно: `occ > now()` і `not exists` — вони роблять функцію безпечною самі по собі, навіть якщо колись її викличуть з іншого місця зі списком, що містить минуле.
+
+- [ ] **Step 2: Застосувати міграцію локально**
+
+```bash
+npm run db:push -- --local
+```
+
+Очікувано: міграція `006_sync_lesson_series` застосована без помилок. Якщо локальний Supabase не запущено — `npm run supabase:start` спершу.
+
+- [ ] **Step 3: Перегенерувати типи**
+
+```bash
+npm run db:types
+```
+
+Це додасть `sync_lesson_series` у `Functions` в `types/supabase.ts`. Файл згенерований — не правь його руками.
+
+- [ ] **Step 4: Перевести ендпоінт на rpc**
+
+У `server/api/schedule/sync-series.post.ts` замінити весь блок від читання майбутніх занять до фінального `return` (тобто всі запити `future`/`delete`/`insert` і підрахунки) на обчислення дат і один виклик:
+
+```ts
+  const startMs = Date.parse(head.start_time)
+  const untilMs = head.recurrence_end_date
+    ? parseDate(head.recurrence_end_date).add({ days: 1 }).toDate(timeZone).getTime()
+    : startMs + YEAR_MS
+
+  // Для 'none' список порожній — функція тоді лише видалить чисті майбутні
+  // заняття, що й означає «серію вимкнули»
+  const moments = head.recurrence === 'none'
+    ? []
+    : occurrences({ startMs, recurrence: head.recurrence, untilMs, timeZone })
+
+  const { data, error } = await supabase.rpc('sync_lesson_series', {
+    p_lesson_id: head.id,
+    p_occurrences: moments.map(ms => new Date(ms).toISOString()),
+  })
+
+  if (error)
+    throw error
+
+  const result = Array.isArray(data) ? data[0] : data
+
+  return {
+    created: result?.created ?? 0,
+    deleted: result?.deleted ?? 0,
+    kept: result?.kept ?? 0,
+  }
+```
+
+Читання голови, перевірки 400/401/403/404 і читання `teachers.timezone` лишаються без змін — вони мають бути **до** виклику. Змінна `nowIso` більше не потрібна: часову межу тепер визначає `now()` всередині транзакції, що точніше за клієнтський час.
+
+- [ ] **Step 5: Перевірити типи й тести**
+
+```bash
+npx vue-tsc -p .nuxt/tsconfig.app.json --noEmit 2>&1 | grep "^server/"
+npm test
+```
+
+Очікувано: перша команда не друкує нічого; тести — 123 passing, без змін.
+
+Якщо `supabase.rpc('sync_lesson_series', ...)` не типізується — це означає, що крок 3 не виконано або не підхопився: перегенеруй типи, не приводь виклик до `any`.
+
+- [ ] **Step 6: Закомітити**
+
+```bash
+npx eslint server/api/schedule/sync-series.post.ts --fix
+git add supabase/migrations/006_sync_lesson_series.sql server/api/schedule/sync-series.post.ts types/supabase.ts
+git commit -m "$(cat <<'EOF'
+fix(schedule): rebuild the series atomically in a single transaction
+
+Видалення й вставка йшли двома окремими запитами: збій між ними лишав
+серію з видаленим майбутнім і нічим натомість. Обидві операції переїхали
+в SQL-функцію. Арифметика дат лишилась у TypeScript — у функцію
+передається готовий список моментів.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+EOF
+)"
+```
+
+---
+
+### Task 4: Повторення в значеннях форми
 
 **Files:**
 - Modify: `app/utils/lessonDraft.ts`
@@ -648,14 +822,14 @@ EOF
 
 ---
 
-### Task 4: Поля повторення в режимі редагування
+### Task 5: Поля повторення в режимі редагування
 
 **Files:**
 - Modify: `app/components/schedule/LessonForm.vue`
 - Modify: `app/components/schedule/LessonCalendar.vue`
 
 **Interfaces:**
-- Consumes: `draftToFormValues` (Task 3)
+- Consumes: `draftToFormValues` (Task 4)
 - Produces: форма показує повторення в обох режимах; `onSubmit` більше не вирізає поля повторення з payload
 
 - [ ] **Step 1: Показати блок повторення завжди**
@@ -718,7 +892,7 @@ EOF
 
 ---
 
-### Task 5: Виклик синхронізації з мутацій
+### Task 6: Виклик синхронізації з мутацій
 
 **Files:**
 - Modify: `app/composables/mutations/useUpdateLessonMutation.ts`
@@ -803,7 +977,7 @@ EOF
 
 ---
 
-### Task 6: Наскрізна перевірка
+### Task 7: Наскрізна перевірка
 
 **Files:** без змін коду (за винятком точкових виправлень, якщо щось спливе)
 
@@ -851,13 +1025,13 @@ EOF
 | Розділ спеки | Закривається |
 |--------------|--------------|
 | §3 ознака «чистого» заняття | Task 2 (фільтр `updated_at === created_at`) |
-| §4 алгоритм перебудови | Task 2 |
+| §4 алгоритм перебудови | Task 2, атомарність — Task 3 |
 | §5.1 генератор дат, `monthly`, DST | Task 1 |
 | §5.2 ендпоінт, авторизація, 401/403/404 | Task 2 |
-| §6.1 `recurrence` з meta, `defaultRecurrenceEndDate` | Task 3 |
-| §6.2 видимі поля повторення | Task 4 |
-| §6.3 payload не вирізає повторення | Task 4 |
-| §6.4 виклик sync із мутації | Task 5 |
-| §7 повідомлення про частковий успіх | Task 5 |
-| §8 тести чистих функцій | Tasks 1, 3 |
-| §9 сценарії ручної перевірки | Task 6 |
+| §6.1 `recurrence` з meta, `defaultRecurrenceEndDate` | Task 4 |
+| §6.2 видимі поля повторення | Task 5 |
+| §6.3 payload не вирізає повторення | Task 5 |
+| §6.4 виклик sync із мутації | Task 6 |
+| §7 повідомлення про частковий успіх | Task 6 |
+| §8 тести чистих функцій | Tasks 1, 4 |
+| §9 сценарії ручної перевірки | Task 7 |
