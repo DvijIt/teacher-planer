@@ -35,11 +35,11 @@ export function useCreateLessonMutation() {
       if (payload.recurrence !== 'none') {
         // Заняття вже в БД: окреме повідомлення, щоб користувач не тиснув
         // «зберегти» вдруге й не отримав дубль.
-        await $fetch('/api/schedule/generate', {
+        await $fetch('/api/schedule/sync-series', {
           method: 'POST',
           body: { lesson_id: data.id },
         }).catch((err) => {
-          console.error('Recurrence generation failed:', err)
+          console.error('Series sync failed:', err)
           throw new Error('Заняття створено, але серію не згенеровано')
         })
       }

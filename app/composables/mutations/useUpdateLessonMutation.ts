@@ -16,6 +16,20 @@ export function useUpdateLessonMutation() {
 
       if (error)
         throw error
+
+      // Синхронізуємо щоразу, коли payload несе recurrence, — включно з
+      // 'none'. Вимкнення повторення теж потребує перебудови: без виклику
+      // чисті майбутні заняття серії лишились би в розкладі назавжди.
+      if (fields.recurrence !== undefined) {
+        await $fetch('/api/schedule/sync-series', {
+          method: 'POST',
+          body: { lesson_id: id },
+        }).catch((err) => {
+          console.error('Series sync failed:', err)
+          throw new Error('Заняття збережено, але серію не перебудовано')
+        })
+      }
+
       return data
     },
 
