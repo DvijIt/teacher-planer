@@ -33,6 +33,7 @@ const scheduleParams = computed(() => ({
   group_id: props.groupId || undefined,
   student_id: props.studentId || undefined,
   limit: 500,
+  include_cancelled: true,
 }))
 
 const { data: lessons, error: scheduleError } = useScheduleQuery(scheduleParams)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { CalendarDays, MapPin, Video } from '@lucide/vue'
 import { format } from 'date-fns'
 import { uk } from 'date-fns/locale'
-import { CalendarDays, MapPin, Video } from '@lucide/vue'
 import { useScheduleQuery } from '~/composables/queries/useScheduleQuery'
 
 const props = defineProps<{
@@ -27,9 +27,13 @@ function formatLessonTime(startTime: string, endTime: string) {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between">
-      <p class="text-sm text-muted-foreground">Найближчі заняття групи</p>
+      <p class="text-sm text-muted-foreground">
+        Найближчі заняття групи
+      </p>
       <NuxtLink :to="`/schedule?group_id=${groupId}`">
-        <Button variant="outline" size="sm">Переглянути весь розклад</Button>
+        <Button variant="outline" size="sm">
+          Переглянути весь розклад
+        </Button>
       </NuxtLink>
     </div>
 
@@ -47,8 +51,12 @@ function formatLessonTime(startTime: string, endTime: string) {
       <Card v-for="lesson in lessons" :key="lesson.id">
         <CardContent class="flex items-center justify-between py-4">
           <div>
-            <p class="font-medium text-sm">{{ lesson.title || 'Заняття' }}</p>
-            <p class="text-sm text-muted-foreground">{{ formatLessonTime(lesson.start_time, lesson.end_time) }}</p>
+            <p class="font-medium text-sm">
+              {{ lesson.title || 'Заняття' }}
+            </p>
+            <p class="text-sm text-muted-foreground">
+              {{ formatLessonTime(lesson.start_time, lesson.end_time) }}
+            </p>
           </div>
           <div class="flex items-center gap-2 text-sm text-muted-foreground">
             <template v-if="lesson.is_online">
