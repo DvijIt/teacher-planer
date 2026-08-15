@@ -1,7 +1,8 @@
 import type { Lesson } from '~~/types'
 import { parseDate } from '@internationalized/date'
+import { serverSupabaseUser } from '#supabase/server'
 import { occurrences } from '../../utils/recurrence'
-import { getServerUser, useServerSupabase } from '../../utils/supabase'
+import { useServerSupabase } from '../../utils/supabase'
 
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000
 
@@ -13,8 +14,12 @@ export default defineEventHandler(async (event) => {
 
   // useServerSupabase ходить із service-role ключем і обходить RLS, тож
   // власника треба перевіряти руками — інакше будь-хто, знаючи UUID, зміг би
-  // перебудувати (і повидаляти) чужий розклад
-  const user = await getServerUser(event)
+  // перебудувати (і повидаляти) чужий розклад.
+  //
+  // Сесія в проєкті живе в cookie (@nuxtjs/supabase), а не в заголовку
+  // Authorization: клієнтський $fetch токен не додає, тож перевірка через
+  // заголовок давала б 401 будь-якому залогіненому вчителю
+  const user = await serverSupabaseUser(event)
   if (!user)
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
 
@@ -30,7 +35,8 @@ export default defineEventHandler(async (event) => {
     throw headError
   if (!head)
     throw createError({ statusCode: 404, statusMessage: 'Lesson not found' })
-  if (head.teacher_id !== user.id)
+  // serverSupabaseUser віддає claims із JWT, де ідентифікатор — sub, не id
+  if (head.teacher_id !== user.sub)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
   const { data: teacher, error: teacherError } = await supabase
