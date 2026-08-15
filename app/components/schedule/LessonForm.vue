@@ -261,48 +261,46 @@ const onSubmit = handleSubmit(values => emit('submit', lessonFormValuesToInput(v
       </FormItem>
     </FormField>
 
-    <template v-if="mode === 'create'">
-      <FormField v-slot="{ value, handleChange }" name="recurrence">
-        <FormItem>
-          <FormLabel>Повторення</FormLabel>
-          <Select :model-value="value" @update:model-value="handleChange">
-            <FormControl>
-              <SelectTrigger class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem
-                v-for="option in RECURRENCE_OPTIONS"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      </FormField>
-
-      <FormField
-        v-if="values.recurrence !== 'none'"
-        v-slot="{ value, handleChange }"
-        name="recurrence_end_date"
-      >
-        <FormItem>
-          <FormLabel>Повторювати до</FormLabel>
+    <FormField v-slot="{ value, handleChange }" name="recurrence">
+      <FormItem>
+        <FormLabel>Повторення</FormLabel>
+        <Select :model-value="value" @update:model-value="handleChange">
           <FormControl>
-            <CalendarDateInput
-              :model-value="value ?? undefined"
-              :locale="locale"
-              label="Дата завершення повторення"
-              @update:model-value="handleChange"
-            />
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
           </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
-    </template>
+          <SelectContent>
+            <SelectItem
+              v-for="option in RECURRENCE_OPTIONS"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <FormMessage />
+      </FormItem>
+    </FormField>
+
+    <FormField
+      v-if="values.recurrence !== 'none'"
+      v-slot="{ value, handleChange }"
+      name="recurrence_end_date"
+    >
+      <FormItem>
+        <FormLabel>Повторювати до</FormLabel>
+        <FormControl>
+          <CalendarDateInput
+            :model-value="value ?? undefined"
+            :locale="locale"
+            label="Дата завершення повторення"
+            @update:model-value="handleChange"
+          />
+        </FormControl>
+        <FormMessage />
+      </FormItem>
+    </FormField>
   </form>
 </template>

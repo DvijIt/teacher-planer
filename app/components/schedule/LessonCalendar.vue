@@ -19,15 +19,8 @@ const props = withDefaults(
 
 const timeZone = getLocalTimeZone()
 
-// Словник бібліотеки говорить про «події», а тут у вчителя тільки заняття —
-// кнопка створення в шапці має називатися доменним словом, бо вона замінила
-// сторінкову «+ Нове заняття» і лишилась єдиним способом створити заняття з тулбару
 const calendarMessages = { ...ukCalendarMessages, createEvent: 'Заняття' }
 
-// CalendarRoot перекриває повідомлення для свого піддерева власним provide,
-// який мерджиться з англійськими дефолтами, — тому йому словник передається
-// окремо пропом нижче. А цей provide покриває шторку: вона сусід CalendarRoot,
-// а не його нащадок, і без цього рядка її поля дати/часу лишились би англійськими
 provideCalendarMessages(() => calendarMessages)
 
 const dateRange = ref({
@@ -47,9 +40,6 @@ const createLesson = useCreateLessonMutation()
 const updateLesson = useUpdateLessonMutation()
 const cancelLesson = useCancelLessonMutation()
 
-// Помилку сторінкового рівня прибрали разом з дублем запиту раніше в цій
-// гілці — без цього невдалий фетч мовчки малює порожній календар, і вчитель
-// не відрізнить "немає занять" від "не вдалося завантажити"
 watch(scheduleError, (err) => {
   if (err)
     toast.error('Не вдалося завантажити розклад')
@@ -69,8 +59,6 @@ function lessonToEvent(lesson: LessonWithTarget): CalendarEvent<LessonWithTarget
     start: lesson.start_time,
     end: lesson.end_time,
     allDay: false,
-    // group.color у БД — вільний hex, а CalendarEvent приймає лише фіксований
-    // набір; нормальний мапінг hex→EventColor — окрема задача
     color: 'blue' as EventColor,
     location: lesson.location ?? undefined,
     meta: lesson,
@@ -92,11 +80,7 @@ function onRangeChange({ from, to }: { from: Date, to: Date }) {
 async function onSubmit({ id, values }: { id?: string, values: LessonInput }) {
   try {
     if (id) {
-      // Форма ховає блок повторення в режимі редагування, але схема все одно
-      // віддає ці поля зі значеннями за замовчуванням — відправити їх означало б
-      // мовчки стерти серію. Правки серій — окрема задача.
-      const { recurrence: _recurrence, recurrence_end_date: _recurrenceEndDate, ...fields } = values
-      await updateLesson.mutateAsync({ id, ...fields })
+      await updateLesson.mutateAsync({ id, ...values })
     }
     else {
       await createLesson.mutateAsync(values)
