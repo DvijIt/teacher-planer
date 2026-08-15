@@ -1,6 +1,24 @@
 import type { EventDraft } from 'vue-calendar-core'
-import type { LessonFormValues, LessonWithTarget } from '~~/types'
+import type { LessonFormValues, LessonRecurrence, LessonWithTarget } from '~~/types'
+import { fromDate, toCalendarDate } from '@internationalized/date'
 import { toDateInputValue, toTimeInputValue } from 'vue-calendar-core'
+
+/**
+ * Дата, до якої серія фактично діє, коли її не задали явно.
+ *
+ * Повторює те, що підставляє сервер (`sync-series`), щоб форма показувала
+ * вчителю справжню межу серії, а не порожнє обов'язкове поле.
+ */
+export function defaultRecurrenceEndDate(
+  startMs: number,
+  recurrence: LessonRecurrence | null | undefined,
+  timeZone: string,
+): string | null {
+  if (!recurrence || recurrence === 'none')
+    return null
+
+  return toCalendarDate(fromDate(new Date(startMs), timeZone)).add({ years: 1 }).toString()
+}
 
 /**
  * Драфт календаря → значення форми.
@@ -34,7 +52,8 @@ export function draftToFormValues(
     end_time: toTimeInputValue(draft.endMs, timeZone),
     location: draft.location ?? null,
     is_online: lesson?.is_online ?? true,
-    recurrence: 'none',
-    recurrence_end_date: null,
+    recurrence: lesson?.recurrence ?? 'none',
+    recurrence_end_date: lesson?.recurrence_end_date
+      ?? defaultRecurrenceEndDate(draft.startMs, lesson?.recurrence, timeZone),
   }
 }
