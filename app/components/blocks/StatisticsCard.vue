@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { cn } from '@/lib/utils';
-import type { Component, HTMLAttributes } from 'vue';
+import type { Component, HTMLAttributes } from 'vue'
+import { cn } from '@/lib/utils'
 
 const props = defineProps<{
   icon: Component
   value: string | number
   title: string
   changePercentage?: string
-  class?: HTMLAttributes["class"]
+  class?: HTMLAttributes['class']
 }>()
 </script>
 
 <template>
   <Card :class="cn('gap-4', props.class)">
-    <CardHeader class='flex items-center'>
+    <CardHeader class="flex items-center">
       <div class="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-md">
         <slot name="icon">
           <component :is="props.icon" class="h-4 w-4" />
@@ -23,7 +23,7 @@ const props = defineProps<{
     </CardHeader>
     <CardContent class="flex flex-col gap-2">
       <span class="font-semibold">{{ title }}</span>
-      <p class="space-x-2" v-if="changePercentage">
+      <p v-if="changePercentage" class="space-x-2">
         <span class="text-sm">{{ changePercentage }}</span>
         <span class="text-muted-foreground text-sm">than last week</span>
       </p>

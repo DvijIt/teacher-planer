@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { expect, test } from './fixtures'
 
 test.describe('Groups CRUD E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -343,7 +343,8 @@ test.describe('Groups CRUD E2E Tests', () => {
     const closeButton = page.locator('[role="dialog"] [role="button"]').filter({ hasText: '✕' }).first()
     if (await closeButton.isVisible()) {
       await closeButton.click()
-    } else {
+    }
+    else {
       // Press Escape to close
       await page.keyboard.press('Escape')
     }

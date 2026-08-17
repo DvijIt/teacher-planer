@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Pencil } from '@lucide/vue'
-import { useGroupDetailQuery } from '~/composables/queries/useGroupDetailQuery'
 import GroupForm from '~/components/groups/GroupForm.vue'
-import GroupStudentsTab from '~/components/groups/GroupStudentsTab.vue'
-import GroupScheduleTab from '~/components/groups/GroupScheduleTab.vue'
 import GroupHomeworkTab from '~/components/groups/GroupHomeworkTab.vue'
+import GroupScheduleTab from '~/components/groups/GroupScheduleTab.vue'
+import GroupStudentsTab from '~/components/groups/GroupStudentsTab.vue'
+import { useGroupDetailQuery } from '~/composables/queries/useGroupDetailQuery'
 
 definePageMeta({ middleware: ['auth', 'subscription'] })
 
@@ -39,12 +39,16 @@ function handleFormSuccess() {
           />
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-2xl font-bold">{{ group.name }}</h1>
+              <h1 class="text-2xl font-bold">
+                {{ group.name }}
+              </h1>
               <Badge :variant="group.is_archived ? 'secondary' : 'default'">
                 {{ group.is_archived ? 'Архівна' : 'Активна' }}
               </Badge>
             </div>
-            <p v-if="group.subject" class="text-sm text-muted-foreground">{{ group.subject }}</p>
+            <p v-if="group.subject" class="text-sm text-muted-foreground">
+              {{ group.subject }}
+            </p>
           </div>
         </div>
         <Button variant="outline" @click="isFormOpen = true">
@@ -53,13 +57,21 @@ function handleFormSuccess() {
         </Button>
       </div>
 
-      <p v-if="group.description" class="text-sm text-muted-foreground">{{ group.description }}</p>
+      <p v-if="group.description" class="text-sm text-muted-foreground">
+        {{ group.description }}
+      </p>
 
       <Tabs v-model="activeTab" default-value="members">
         <TabsList>
-          <TabsTrigger value="members">Учні</TabsTrigger>
-          <TabsTrigger value="schedule">Розклад</TabsTrigger>
-          <TabsTrigger value="homework">Домашні завдання</TabsTrigger>
+          <TabsTrigger value="members">
+            Учні
+          </TabsTrigger>
+          <TabsTrigger value="schedule">
+            Розклад
+          </TabsTrigger>
+          <TabsTrigger value="homework">
+            Домашні завдання
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="members">

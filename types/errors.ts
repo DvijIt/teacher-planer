@@ -3,38 +3,38 @@ export class AppError extends Error {
     public code: ErrorCode,
     message: string,
     public details?: Record<string, unknown>,
-    public statusCode: number = 400
+    public statusCode: number = 400,
   ) {
     super(message)
     this.name = 'AppError'
   }
 }
 
-export type ErrorCode =
+export type ErrorCode
   // Auth errors
-  | 'AUTH_REQUIRED'
-  | 'AUTH_INVALID_CREDENTIALS'
-  | 'AUTH_EMAIL_NOT_CONFIRMED'
-  | 'AUTH_SESSION_EXPIRED'
-  | 'AUTH_FORBIDDEN'
+  = | 'AUTH_REQUIRED'
+    | 'AUTH_INVALID_CREDENTIALS'
+    | 'AUTH_EMAIL_NOT_CONFIRMED'
+    | 'AUTH_SESSION_EXPIRED'
+    | 'AUTH_FORBIDDEN'
 
   // Subscription errors
-  | 'SUBSCRIPTION_INACTIVE'
-  | 'SUBSCRIPTION_PAYMENT_FAILED'
+    | 'SUBSCRIPTION_INACTIVE'
+    | 'SUBSCRIPTION_PAYMENT_FAILED'
 
   // Validation errors
-  | 'VALIDATION_ERROR'
-  | 'INVALID_INPUT'
+    | 'VALIDATION_ERROR'
+    | 'INVALID_INPUT'
 
   // Resource errors
-  | 'NOT_FOUND'
-  | 'ALREADY_EXISTS'
-  | 'CONFLICT'
+    | 'NOT_FOUND'
+    | 'ALREADY_EXISTS'
+    | 'CONFLICT'
 
   // Server errors
-  | 'INTERNAL_ERROR'
-  | 'SERVICE_UNAVAILABLE'
-  | 'DATABASE_ERROR'
+    | 'INTERNAL_ERROR'
+    | 'SERVICE_UNAVAILABLE'
+    | 'DATABASE_ERROR'
 
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   AUTH_REQUIRED: 'Необхідна авторизація',

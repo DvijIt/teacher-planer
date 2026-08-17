@@ -25,10 +25,10 @@ const isLoading = ref(true)
 const resetPasswordSchema = z.object({
   password: z.string()
     .min(8, 'Мінімум 8 символів')
-    .regex(/[A-Za-z]/, 'Повинна містити літери')
-    .regex(/[0-9]/, 'Повинна містити цифри'),
+    .regex(/[A-Z]/i, 'Повинна містити літери')
+    .regex(/\d/, 'Повинна містити цифри'),
   confirm_password: z.string(),
-}).refine((data) => data.password === data.confirm_password, {
+}).refine(data => data.password === data.confirm_password, {
   message: 'Паролі не співпадають',
   path: ['confirm_password'],
 })
@@ -66,11 +66,13 @@ onMounted(async () => {
 
     isTokenValid.value = true
     queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() })
-  } catch (error) {
+  }
+  catch (error) {
     console.error('Token validation error:', error)
     toast.error('Помилка при обробці посилання')
     navigateTo('/auth/login?error=callback_failed')
-  } finally {
+  }
+  finally {
     isLoading.value = false
   }
 })
@@ -86,7 +88,8 @@ const onSubmit = handleSubmit(async (values) => {
       queryFn: () => fetchTeacherProfile(supabase, user.value!.sub),
     })
     navigateTo(profile.subscriptionStatus === 'active' ? '/dashboard' : '/billing')
-  } catch (error: any) {
+  }
+  catch (error: any) {
     toast.error(error.message || 'Помилка при оновленні паролю')
   }
 })
@@ -100,11 +103,13 @@ const onSubmit = handleSubmit(async (values) => {
     <CardContent>
       <div v-if="isLoading" class="text-center py-8">
         <div class="animate-spin w-8 h-8 border-r-transparent rounded-full mx-auto mb-4" />
-        <p class="text-muted-foreground">Перевірка посилання...</p>
+        <p class="text-muted-foreground">
+          Перевірка посилання...
+        </p>
       </div>
 
-      <form v-else-if="isTokenValid" @submit="onSubmit" class="space-y-4">
-        <FormField name="password" v-slot="{ componentField }">
+      <form v-else-if="isTokenValid" class="space-y-4" @submit="onSubmit">
+        <FormField v-slot="{ componentField }" name="password">
           <FormItem>
             <FormLabel>Новий пароль</FormLabel>
             <FormControl>
@@ -117,7 +122,7 @@ const onSubmit = handleSubmit(async (values) => {
           </FormItem>
         </FormField>
 
-        <FormField name="confirm_password" v-slot="{ componentField }">
+        <FormField v-slot="{ componentField }" name="confirm_password">
           <FormItem>
             <FormLabel>Підтвердіть пароль</FormLabel>
             <FormControl>
@@ -133,7 +138,9 @@ const onSubmit = handleSubmit(async (values) => {
       </form>
 
       <div v-else class="text-center py-8">
-        <p class="text-destructive mb-4">Посилання недійсне або прострочене</p>
+        <p class="text-destructive mb-4">
+          Посилання недійсне або прострочене
+        </p>
         <Button variant="outline" @click="navigateTo('/auth/forgot-password')">
           Запросити нове посилання
         </Button>

@@ -1,5 +1,5 @@
-import { queryKeys } from '~/composables/queries/keys'
 import type { RemoveStudentFromGroupPayload } from '~~/types'
+import { queryKeys } from '~/composables/queries/keys'
 
 export function useRemoveStudentFromGroupMutation() {
   const supabase = useSupabaseClient()
@@ -16,7 +16,8 @@ export function useRemoveStudentFromGroupMutation() {
         .eq('group_id', payload.group_id)
         .eq('student_id', payload.student_id)
 
-      if (error) throw error
+      if (error)
+        throw error
     },
     onSuccess: (_data, variables) => {
       // Invalidate both group detail and student detail caches

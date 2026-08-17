@@ -1,5 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { useUpdateGroupMutation } from '~/composables/mutations/useUpdateGroupMutation'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockGroup = {
   id: 'group-1',
@@ -138,8 +137,8 @@ describe('useUpdateGroupMutation', () => {
     const validColor = '#EC4899'
     const invalidColor = 'not-a-color'
 
-    expect(validColor).toMatch(/^#[0-9A-Fa-f]{6}$/)
-    expect(invalidColor).not.toMatch(/^#[0-9A-Fa-f]{6}$/)
+    expect(validColor).toMatch(/^#[0-9A-F]{6}$/i)
+    expect(invalidColor).not.toMatch(/^#[0-9A-F]{6}$/i)
   })
 
   it('should handle max length validation for name', () => {

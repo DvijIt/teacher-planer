@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { ChevronRight } from '@lucide/vue'
-import ModeToggle from '~/components/ModeToggle.vue'
 import ProfileDropdown from '~/components/layout/ProfileDropdown.vue'
+import ModeToggle from '~/components/ModeToggle.vue'
 
 const { breadcrumbs } = useBreadcrumbs()
 </script>
 
 <template>
-  <header class='bg-card sticky top-0 z-50 border-b'>
-    <div class='mx-auto flex items-center justify-between gap-6 px-4 py-2 sm:px-6'>
-      <div class='flex items-center gap-4'>
-        <SidebarTrigger class='[&_svg]:!size-5' />
-        <Separator orientation='vertical' class='hidden !h-4 sm:block' />
-        <Breadcrumb class='hidden sm:block'>
+  <header class="bg-card sticky top-0 z-50 border-b">
+    <div class="mx-auto flex items-center justify-between gap-6 px-4 py-2 sm:px-6">
+      <div class="flex items-center gap-4">
+        <SidebarTrigger class="[&_svg]:!size-5" />
+        <Separator orientation="vertical" class="hidden !h-4 sm:block" />
+        <Breadcrumb class="hidden sm:block">
           <BreadcrumbList>
             <template v-for="(item, index) in breadcrumbs" :key="index">
               <BreadcrumbItem>
@@ -32,7 +32,7 @@ const { breadcrumbs } = useBreadcrumbs()
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div class='flex items-center gap-1.5'>
+      <div class="flex items-center gap-1.5">
         <ModeToggle />
         <ProfileDropdown />
       </div>

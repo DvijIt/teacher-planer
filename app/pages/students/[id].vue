@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Pencil } from '@lucide/vue'
-import { useStudentDetailQuery } from '~/composables/queries/useStudentDetailQuery'
-import StudentForm from '~/components/students/StudentForm.vue'
 import StudentBalanceEditor from '~/components/students/StudentBalanceEditor.vue'
+import StudentForm from '~/components/students/StudentForm.vue'
+import { useStudentDetailQuery } from '~/composables/queries/useStudentDetailQuery'
 
 definePageMeta({ middleware: ['auth', 'subscription'] })
 
@@ -24,7 +24,9 @@ const isFormOpen = ref(false)
     <template v-else>
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold">{{ student.first_name }} {{ student.last_name }}</h1>
+          <h1 class="text-2xl font-bold">
+            {{ student.first_name }} {{ student.last_name }}
+          </h1>
           <Badge :variant="student.is_archived ? 'secondary' : 'default'" class="mt-1">
             {{ student.is_archived ? 'Архівний' : 'Активний' }}
           </Badge>
@@ -43,7 +45,9 @@ const isFormOpen = ref(false)
           <div><span class="text-muted-foreground">Телефон:</span> {{ student.phone || '—' }}</div>
           <div><span class="text-muted-foreground">Email:</span> {{ student.email || '—' }}</div>
           <div><span class="text-muted-foreground">Контакт батьків:</span> {{ student.parent_contact || '—' }}</div>
-          <div v-if="student.notes"><span class="text-muted-foreground">Примітки:</span> {{ student.notes }}</div>
+          <div v-if="student.notes">
+            <span class="text-muted-foreground">Примітки:</span> {{ student.notes }}
+          </div>
         </CardContent>
       </Card>
 
@@ -76,7 +80,9 @@ const isFormOpen = ref(false)
               :key="membership.id"
               :to="`/groups/${membership.group.id}`"
             >
-              <Badge variant="outline">{{ membership.group.name }}</Badge>
+              <Badge variant="outline">
+                {{ membership.group.name }}
+              </Badge>
             </NuxtLink>
           </div>
         </CardContent>

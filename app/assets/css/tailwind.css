@@ -44,7 +44,7 @@
   --font-serif: Source Serif 4, serif;
   --font-mono: IBM Plex Mono, monospace;
 
-  --radius: 1.5rem;
+  --radius: 0.7rem;
   
   --shadow-2xs: 0px 8px 16px -4px oklch(0 0 0 / 0.04);
   --shadow-xs: 0px 8px 16px -4px oklch(0 0 0 / 0.04);
@@ -54,6 +54,29 @@
   --shadow-lg: 0px 8px 16px -4px oklch(0 0 0 / 0.08), 0px 4px 6px -5px oklch(0 0 0 / 0.08);
   --shadow-xl: 0px 8px 16px -4px oklch(0 0 0 / 0.08), 0px 8px 10px -5px oklch(0 0 0 / 0.08);
   --shadow-2xl: 0px 8px 16px -4px oklch(0 0 0 / 0.20);
+
+  /* Лінії годинної сітки. Виводяться з --border, тому тема перемикається сама. */
+  --calendar-hour-line: var(--border);
+  --calendar-half-line: color-mix(in oklab, var(--border) 55%, transparent);
+  /*
+    * Підсвітка сьогоднішньої колонки — свій відтінок, а не --primary: у
+    * нейтральній темі primary сірий і зливається з підкладкою вихідних.
+    */
+  --calendar-today: color-mix(in oklab, oklch(0.62 0.15 255) 8%, transparent);
+  /* Лінія поточного часу — єдиний елемент сітки, що має кричати. */
+  --calendar-now: oklch(0.58 0.22 25);
+
+  /*
+    * Акцент події — один колір на палітру. Фон і текст картки виводяться з
+    * нього через color-mix, тому темна тема потребує лише перевизначення
+    * цих шести змінних, а не вісімнадцяти.
+    */
+  --event-blue: oklch(0.58 0.17 255);
+  --event-green: oklch(0.58 0.14 155);
+  --event-red: oklch(0.58 0.2 25);
+  --event-amber: oklch(0.7 0.15 70);
+  --event-violet: oklch(0.55 0.2 300);
+  --event-slate: oklch(0.52 0.03 260);
   
 }
 
@@ -98,6 +121,17 @@
   --shadow-lg: 0 1px 3px 0px oklch(0 0 0 / 0.10), 0 4px 6px -1px oklch(0 0 0 / 0.10);
   --shadow-xl: 0 1px 3px 0px oklch(0 0 0 / 0.10), 0 8px 10px -1px oklch(0 0 0 / 0.10);
   --shadow-2xl: 0 1px 3px 0px oklch(0 0 0 / 0.25);
+
+  --calendar-today: color-mix(in oklab, oklch(0.62 0.15 255) 18%, transparent);
+  --calendar-now: oklch(0.7 0.19 25);
+
+  /* Ті самі відтінки, підняті по світлості — на темному тлі вони інакше глухнуть. */
+  --event-blue: oklch(0.7 0.15 255);
+  --event-green: oklch(0.72 0.14 155);
+  --event-red: oklch(0.7 0.17 25);
+  --event-amber: oklch(0.8 0.14 70);
+  --event-violet: oklch(0.7 0.16 300);
+  --event-slate: oklch(0.7 0.03 260);
 }
 
 @theme inline {

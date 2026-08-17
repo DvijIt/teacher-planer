@@ -1,4 +1,4 @@
-import crypto from 'crypto'
+import crypto from 'node:crypto'
 
 interface WayForPayConfig {
   merchantAccount: string
@@ -8,7 +8,7 @@ interface WayForPayConfig {
 
 export function createWayForPaySignature(
   data: string[],
-  secretKey: string
+  secretKey: string,
 ): string {
   const signString = data.join(';')
   return crypto
@@ -33,13 +33,13 @@ export function createPaymentRequest(
     clientPhone?: string
     returnUrl: string
     serviceUrl: string
-  }
+  },
 ) {
   const orderDate = Math.floor(Date.now() / 1000)
   const currency = params.currency ?? 'UAH'
   const productCount = params.productCount ?? 1
   const productPrice = params.amount
-  
+
   const signatureData = [
     config.merchantAccount,
     config.merchantDomainName,
@@ -51,9 +51,9 @@ export function createPaymentRequest(
     productCount.toString(),
     productPrice.toString(),
   ]
-  
+
   const signature = createWayForPaySignature(signatureData, config.merchantSecretKey)
-  
+
   return {
     merchantAccount: config.merchantAccount,
     merchantDomainName: config.merchantDomainName,
@@ -75,7 +75,7 @@ export function createPaymentRequest(
 
 export function verifyWebhookSignature(
   payload: any,
-  secretKey: string
+  secretKey: string,
 ): boolean {
   const signatureData = [
     payload.merchantAccount,
@@ -87,7 +87,7 @@ export function verifyWebhookSignature(
     payload.transactionStatus,
     payload.reasonCode.toString(),
   ]
-  
+
   const expectedSignature = createWayForPaySignature(signatureData, secretKey)
   return payload.merchantSignature === expectedSignature
 }

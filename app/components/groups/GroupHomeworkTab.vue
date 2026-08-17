@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { ClipboardList } from '@lucide/vue'
 import { format } from 'date-fns'
 import { uk } from 'date-fns/locale'
-import { ClipboardList } from '@lucide/vue'
 import { useHomeworkQuery } from '~/composables/queries/useHomeworkQuery'
 
 const props = defineProps<{
@@ -16,7 +16,8 @@ const params = computed(() => ({
 const { data: homeworkList, isLoading, isError, refetch } = useHomeworkQuery(params)
 
 function formatDueDate(dueDate: string | null) {
-  if (!dueDate) return 'Без терміну'
+  if (!dueDate)
+    return 'Без терміну'
   return format(new Date(dueDate), 'd MMMM yyyy', { locale: uk })
 }
 </script>
@@ -24,9 +25,13 @@ function formatDueDate(dueDate: string | null) {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between">
-      <p class="text-sm text-muted-foreground">Домашні завдання групи</p>
+      <p class="text-sm text-muted-foreground">
+        Домашні завдання групи
+      </p>
       <NuxtLink :to="`/homework?group_id=${groupId}`">
-        <Button variant="outline" size="sm">Переглянути всі ДЗ</Button>
+        <Button variant="outline" size="sm">
+          Переглянути всі ДЗ
+        </Button>
       </NuxtLink>
     </div>
 

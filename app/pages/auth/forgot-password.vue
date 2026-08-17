@@ -29,7 +29,8 @@ const onSubmit = handleSubmit(async (values) => {
     await resetPassword(values.email)
     toast.success('Лист для відновлення паролю надіслано')
     navigateTo('/auth/check-email?type=reset')
-  } catch (error: any) {
+  }
+  catch (error: any) {
     toast.error(error.message)
   }
 })
@@ -41,8 +42,8 @@ const onSubmit = handleSubmit(async (values) => {
       <CardTitle>Відновлення паролю</CardTitle>
     </CardHeader>
     <CardContent>
-      <form @submit="onSubmit" class="space-y-4">
-        <FormField name="email" v-slot="{ componentField }">
+      <form class="space-y-4" @submit="onSubmit">
+        <FormField v-slot="{ componentField }" name="email">
           <FormItem>
             <FormLabel>Email</FormLabel>
             <FormControl>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { AlertTriangle, Loader2 } from '@lucide/vue';
-import type { Component } from 'vue';
+import type { Component } from 'vue'
+import { AlertTriangle, Loader2 } from '@lucide/vue'
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   open: boolean
   title?: string
   description?: string
@@ -22,15 +22,15 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  confirm: []
-  cancel: []
+  'confirm': []
+  'cancel': []
 }>()
 
-const handleConfirm = () => {
+function handleConfirm() {
   emit('confirm')
 }
 
-const handleCancel = () => {
+function handleCancel() {
   emit('cancel')
   emit('update:open', false)
 }
@@ -41,8 +41,10 @@ const handleCancel = () => {
     <AlertDialogContent>
       <AlertDialogHeader>
         <div class="flex items-start gap-4">
-          <div v-if="variant === 'destructive'"
-            class="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
+          <div
+            v-if="variant === 'destructive'"
+            class="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0"
+          >
             <component :is="icon || AlertTriangle" class="h-5 w-5 text-destructive" />
           </div>
           <div>
@@ -55,8 +57,11 @@ const handleCancel = () => {
         <AlertDialogCancel :disabled="loading" @click="handleCancel">
           {{ cancelText }}
         </AlertDialogCancel>
-        <AlertDialogAction :class="variant === 'destructive' && 'bg-destructive hover:bg-destructive/90'"
-          :disabled="loading" @click="handleConfirm">
+        <AlertDialogAction
+          :class="variant === 'destructive' && 'bg-destructive hover:bg-destructive/90'"
+          :disabled="loading"
+          @click="handleConfirm"
+        >
           <Loader2 v-if="loading" class="h-4 w-4 mr-2 animate-spin" />
           {{ confirmText }}
         </AlertDialogAction>

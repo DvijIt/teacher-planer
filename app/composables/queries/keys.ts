@@ -1,14 +1,15 @@
 import type {
-  StudentsQueryParams,
+  GroupsQueryParams,
   HomeworkQueryParams,
   ScheduleQueryParams,
+  StudentsQueryParams,
 } from '~~/types'
 
 export const queryKeys = {
   groups: {
     all: ['groups'] as const,
     lists: () => [...queryKeys.groups.all, 'list'] as const,
-    list: (filters?: Record<string, unknown>) => [...queryKeys.groups.lists(), filters] as const,
+    list: (filters?: GroupsQueryParams) => [...queryKeys.groups.lists(), filters] as const,
     detail: (id: string) => [...queryKeys.groups.all, 'detail', id] as const,
   },
 

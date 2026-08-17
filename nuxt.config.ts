@@ -1,4 +1,4 @@
-import tailwindcss from '@tailwindcss/vite';
+import tailwindcss from '@tailwindcss/vite'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -33,7 +33,7 @@ export default defineNuxtConfig({
     '@nuxtjs/color-mode',
   ],
   components: [
-    { path: '~/components/shared', prefix: '' }
+    { path: '~/components/shared', prefix: '' },
   ],
   colorMode: {
     classPrefix: '',
@@ -69,7 +69,7 @@ export default defineNuxtConfig({
   },
   shadcn: {
     prefix: '',
-    componentDir: '@/components/ui'
+    componentDir: '@/components/ui',
   },
   nuxtQuery: {
     autoImports: true,
@@ -78,6 +78,6 @@ export default defineNuxtConfig({
   imports: {
     dirs: [
       'composables/**',
-    ]
+    ],
   },
 })

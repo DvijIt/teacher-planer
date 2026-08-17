@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import TeacherCalendarClient from '../components/TeacherCalendar.client.vue'
 
-
-
 const filterGroupId = ref('')
 const filterStudentId = ref('')
 
@@ -19,8 +17,8 @@ const scheduleParams = computed(() => ({
 }))
 
 const { data: lessons } = useScheduleQuery(scheduleParams)
-console.log({ lessons: lessons.value })
 </script>
+
 <template>
   <div>
     <TeacherCalendarClient :lessons="lessons ?? []" />

@@ -1,5 +1,5 @@
-import { queryKeys } from './keys'
 import type { GroupWithMembers } from '~~/types'
+import { queryKeys } from './keys'
 
 export function useGroupDetailQuery(groupId: Ref<string>) {
   const supabase = useSupabaseClient()
@@ -26,7 +26,8 @@ export function useGroupDetailQuery(groupId: Ref<string>) {
         .eq('teacher_id', user.value!.sub)
         .single()
 
-      if (error) throw error
+      if (error)
+        throw error
 
       return data as GroupWithMembers
     },

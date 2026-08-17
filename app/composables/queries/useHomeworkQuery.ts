@@ -1,5 +1,5 @@
-import { queryKeys } from './keys'
 import type { Homework, HomeworkQueryParams } from '~~/types'
+import { queryKeys } from './keys'
 
 export function useHomeworkQuery(params: Ref<HomeworkQueryParams>) {
   const supabase = useSupabaseClient()
@@ -16,12 +16,16 @@ export function useHomeworkQuery(params: Ref<HomeworkQueryParams>) {
         .eq('teacher_id', user.value!.sub)
         .order('due_date', { ascending: true, nullsFirst: false })
 
-      if (group_id) query = query.eq('group_id', group_id)
-      if (student_id) query = query.eq('student_id', student_id)
-      if (limit) query = query.limit(limit)
+      if (group_id)
+        query = query.eq('group_id', group_id)
+      if (student_id)
+        query = query.eq('student_id', student_id)
+      if (limit)
+        query = query.limit(limit)
 
       const { data, error } = await query
-      if (error) throw error
+      if (error)
+        throw error
 
       return data ?? []
     },

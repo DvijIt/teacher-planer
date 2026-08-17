@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import type { RegisterFormData } from '~~/types/forms'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
+import { registerSchema } from '~~/types/forms'
 import { useRegister } from '~/composables/auth/useRegister'
-import { registerSchema, type RegisterFormData } from '~~/types/forms'
 
 definePageMeta({
   layout: 'auth',
@@ -25,7 +26,8 @@ const onSubmit = handleSubmit(async (values) => {
     await register(values)
     toast.success('Перевірте email для підтвердження реєстрації')
     navigateTo('/auth/check-email?type=confirmation')
-  } catch (error: any) {
+  }
+  catch (error: any) {
     toast.error(error.message || 'Помилка реєстрації')
   }
 })
@@ -37,10 +39,8 @@ const onSubmit = handleSubmit(async (values) => {
       <CardTitle>Реєстрація</CardTitle>
     </CardHeader>
     <CardContent>
-
-
-      <form @submit="onSubmit" class="space-y-4">
-        <FormField name="first_name" v-slot="{ componentField }">
+      <form class="space-y-4" @submit="onSubmit">
+        <FormField v-slot="{ componentField }" name="first_name">
           <FormItem>
             <FormLabel>Ім'я</FormLabel>
             <FormControl>
@@ -50,7 +50,7 @@ const onSubmit = handleSubmit(async (values) => {
           </FormItem>
         </FormField>
 
-        <FormField name="last_name" v-slot="{ componentField }">
+        <FormField v-slot="{ componentField }" name="last_name">
           <FormItem>
             <FormLabel>Прізвище</FormLabel>
             <FormControl>
@@ -60,7 +60,7 @@ const onSubmit = handleSubmit(async (values) => {
           </FormItem>
         </FormField>
 
-        <FormField name="email" v-slot="{ componentField }">
+        <FormField v-slot="{ componentField }" name="email">
           <FormItem>
             <FormLabel>Email</FormLabel>
             <FormControl>
@@ -70,7 +70,7 @@ const onSubmit = handleSubmit(async (values) => {
           </FormItem>
         </FormField>
 
-        <FormField name="password" v-slot="{ componentField }">
+        <FormField v-slot="{ componentField }" name="password">
           <FormItem>
             <FormLabel>Пароль</FormLabel>
             <FormControl>
@@ -80,7 +80,7 @@ const onSubmit = handleSubmit(async (values) => {
           </FormItem>
         </FormField>
 
-        <FormField name="confirm_password" v-slot="{ componentField }">
+        <FormField v-slot="{ componentField }" name="confirm_password">
           <FormItem>
             <FormLabel>Підтвердіть пароль</FormLabel>
             <FormControl>

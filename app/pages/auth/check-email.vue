@@ -9,11 +9,9 @@ useHead({
 
 const route = useRoute()
 const emailType = computed(() => {
-  // Визначити тип на основі query params або route state
   return route.query.type || 'confirmation'
 })
 
-const isConfirmation = computed(() => emailType.value === 'confirmation')
 const isPasswordReset = computed(() => emailType.value === 'reset')
 </script>
 
@@ -25,9 +23,18 @@ const isPasswordReset = computed(() => emailType.value === 'reset')
     <CardContent>
       <div class="text-center space-y-4">
         <div class="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-          <svg class="w-8 h-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          <svg
+            class="w-8 h-8 text-primary"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+            />
           </svg>
         </div>
 

@@ -1,6 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ref, computed } from 'vue'
-import { useGroupDetailQuery } from '~/composables/queries/useGroupDetailQuery'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { computed, ref } from 'vue'
 
 // Mock data
 const mockGroupDetail = {
@@ -74,9 +73,6 @@ describe('useGroupDetailQuery', () => {
   })
 
   it('should fetch group with all members and their details', async () => {
-    const groupId = ref('group-1')
-
-    // Mock data structure - in real tests, this would come from Supabase
     expect(mockGroupDetail).toBeDefined()
     expect(mockGroupDetail.id).toBe('group-1')
     expect(mockGroupDetail.members).toHaveLength(3)
@@ -181,12 +177,12 @@ describe('useGroupDetailQuery', () => {
     })
 
     // Initial key
-    let initialKey = queryKey.value
+    const initialKey = queryKey.value
     expect(initialKey).toEqual(['groups', 'detail', 'group-1'])
 
     // Change groupId
     groupId.value = 'group-2'
-    let updatedKey = queryKey.value
+    const updatedKey = queryKey.value
     expect(updatedKey).toEqual(['groups', 'detail', 'group-2'])
 
     // Query should invalidate on this change

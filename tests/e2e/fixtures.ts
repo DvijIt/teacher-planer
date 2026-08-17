@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test'
 
-type AuthFixture = {
+interface AuthFixture {
   authenticatedPage: typeof base
 }
 

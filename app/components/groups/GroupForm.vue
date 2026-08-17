@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import type { Group } from '~~/types'
+import type { GroupFormData } from '~~/types/forms'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
+import { groupSchema } from '~~/types/forms'
 import { useCreateGroupMutation } from '~/composables/mutations/useCreateGroupMutation'
 import { useUpdateGroupMutation } from '~/composables/mutations/useUpdateGroupMutation'
-import type { Group } from '~~/types'
-import { groupSchema, type GroupFormData } from '~~/types/forms'
 
 const props = defineProps<{
   open: boolean
@@ -14,7 +15,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  success: [group: Group]
+  'success': [group: Group]
 }>()
 
 const COLOR_PALETTE = [
@@ -35,7 +36,8 @@ const { handleSubmit, isSubmitting, resetForm, setValues, values } = useForm<Gro
 })
 
 watch(() => props.open, (isOpen) => {
-  if (!isOpen) return
+  if (!isOpen)
+    return
 
   setValues({
     name: props.group?.name ?? '',
@@ -52,24 +54,25 @@ const onSubmit = handleSubmit(async (formValues) => {
   try {
     const result = isEditMode.value
       ? await updateGroup({
-        id: props.group!.id,
-        name: formValues.name,
-        subject: formValues.subject || null,
-        description: formValues.description || null,
-        color: formValues.color,
-      })
+          id: props.group!.id,
+          name: formValues.name,
+          subject: formValues.subject || null,
+          description: formValues.description || null,
+          color: formValues.color,
+        })
       : await createGroup({
-        name: formValues.name,
-        subject: formValues.subject || undefined,
-        description: formValues.description || undefined,
-        color: formValues.color,
-      })
+          name: formValues.name,
+          subject: formValues.subject || undefined,
+          description: formValues.description || undefined,
+          color: formValues.color,
+        })
 
     toast.success(isEditMode.value ? 'Групу оновлено' : 'Групу додано')
     emit('success', result)
     emit('update:open', false)
     resetForm()
-  } catch (error: any) {
+  }
+  catch (error: any) {
     toast.error(error.message || 'Помилка збереження групи')
   }
 })
@@ -117,13 +120,21 @@ const onSubmit = handleSubmit(async (formValues) => {
           <FormItem>
             <FormLabel>Колір</FormLabel>
             <div class="flex flex-wrap gap-2">
-              <button v-for="color in COLOR_PALETTE" :key="color" type="button"
-                class="w-10 h-10 rounded-lg border-2 transition-all" :style="{
+              <button
+                v-for="color in COLOR_PALETTE"
+                :key="color"
+                type="button"
+                class="w-10 h-10 rounded-lg border-2 transition-all"
+                :style="{
                   backgroundColor: color,
                   borderColor: values.color === color ? '#000' : 'transparent',
-                }" :class="{
+                }"
+                :class="{
                   'dark:border-white': values.color === color,
-                }" @click="handleChange(color)" :title="`Колір ${color}`" />
+                }"
+                :title="`Колір ${color}`"
+                @click="handleChange(color)"
+              />
             </div>
             <FormMessage />
           </FormItem>

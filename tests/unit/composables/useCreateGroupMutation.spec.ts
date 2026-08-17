@@ -1,5 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { useCreateGroupMutation } from '~/composables/mutations/useCreateGroupMutation'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockGroup = {
   id: 'group-1',
@@ -59,14 +58,14 @@ describe('useCreateGroupMutation', () => {
     const validColor = '#6366F1'
     const invalidColor = 'not-a-color'
 
-    expect(validColor).toMatch(/^#[0-9A-Fa-f]{6}$/)
-    expect(invalidColor).not.toMatch(/^#[0-9A-Fa-f]{6}$/)
+    expect(validColor).toMatch(/^#[0-9A-F]{6}$/i)
+    expect(invalidColor).not.toMatch(/^#[0-9A-F]{6}$/i)
   })
 
   it('should use default color when not provided', () => {
     const defaultColor = '#6366F1'
 
-    expect(defaultColor).toMatch(/^#[0-9A-Fa-f]{6}$/)
+    expect(defaultColor).toMatch(/^#[0-9A-F]{6}$/i)
     expect(defaultColor).toBe('#6366F1')
   })
 

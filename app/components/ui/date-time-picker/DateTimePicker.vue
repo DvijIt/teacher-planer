@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { DateValue } from '@internationalized/date'
+import { DateFormatter, getLocalTimeZone, parseAbsoluteToLocal, toCalendarDateTime, today } from '@internationalized/date'
+import { ChevronDownIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Input } from '@/components/ui/input'
@@ -8,9 +11,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import type { DateValue } from '@internationalized/date'
-import { DateFormatter, getLocalTimeZone, parseAbsoluteToLocal, toCalendarDateTime, today } from '@internationalized/date'
-import { ChevronDownIcon } from '@lucide/vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<{
   timeLabel?: string
 }>(), {
   placeholder: 'Оберіть дату та час',
-  id: 'date-time-picker'
+  id: 'date-time-picker',
 })
 
 const emit = defineEmits<{
@@ -30,13 +30,13 @@ const emit = defineEmits<{
 const dateFormatter = new DateFormatter('uk-UA', {
   day: '2-digit',
   month: 'short',
-  year: 'numeric'
+  year: 'numeric',
 })
 
 const timeFormatter = new DateFormatter('uk-UA', {
   hour: '2-digit',
   minute: '2-digit',
-  hour12: false
+  hour12: false,
 })
 
 const open = ref(false)
@@ -45,7 +45,7 @@ const dateValue = ref<DateValue>(today(getLocalTimeZone()))
 
 const calendarValue = computed<DateValue>({
   get: () => dateValue.value as DateValue,
-  set: (value) => { dateValue.value = value }
+  set: (value) => { dateValue.value = value },
 })
 
 watch(() => props.modelValue, (value) => {
@@ -72,7 +72,7 @@ watch([dateValue, timeValue], () => {
       <Label v-if="dateLabel" for="date-picker" class="px-1">
         {{ dateLabel }}
       </Label>
-      <Popover v-model:open="open" v-slot="{ close }">
+      <Popover v-slot="{ close }" v-model:open="open">
         <PopoverTrigger as-child>
           <Button id="date-picker" variant="outline" class="w-full justify-between font-normal">
             {{ dateValue ? dateFormatter.format(dateValue.toDate(getLocalTimeZone())) : placeholder }}
@@ -88,8 +88,13 @@ watch([dateValue, timeValue], () => {
       <Label v-if="timeLabel" for="time-picker" class="px-1">
         {{ timeLabel }}
       </Label>
-      <Input id="time-picker" type="time" step="900" v-model="timeValue"
-        class="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none" />
+      <Input
+        id="time-picker"
+        v-model="timeValue"
+        type="time"
+        step="900"
+        class="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+      />
     </div>
   </div>
 </template>

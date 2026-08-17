@@ -1,5 +1,5 @@
-import { queryKeys } from '~/composables/queries/keys'
 import type { UpdateGroupStudentBalancePayload } from '~~/types'
+import { queryKeys } from '~/composables/queries/keys'
 
 export function useUpdateGroupStudentBalanceMutation() {
   const supabase = useSupabaseClient()
@@ -13,7 +13,8 @@ export function useUpdateGroupStudentBalanceMutation() {
         .eq('group_id', payload.group_id)
         .eq('student_id', payload.student_id)
 
-      if (error) throw error
+      if (error)
+        throw error
     },
     onSuccess: (_data, variables) => {
       // Invalidate only the group detail cache per requirements

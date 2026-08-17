@@ -1,5 +1,5 @@
-import { queryKeys } from '~/composables/queries/keys'
 import type { Student, UpdateStudentPayload } from '~~/types'
+import { queryKeys } from '~/composables/queries/keys'
 
 export function useUpdateStudentMutation() {
   const supabase = useSupabaseClient()
@@ -14,7 +14,8 @@ export function useUpdateStudentMutation() {
         .select()
         .single()
 
-      if (error) throw error
+      if (error)
+        throw error
       return data
     },
     onSuccess: (data) => {

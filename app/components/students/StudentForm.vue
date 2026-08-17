@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import type { Student } from '~~/types'
+import type { StudentFormData } from '~~/types/forms'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
-import { studentSchema, type StudentFormData } from '~~/types/forms'
-import type { Student } from '~~/types'
+import { studentSchema } from '~~/types/forms'
 import { useCreateStudentMutation } from '~/composables/mutations/useCreateStudentMutation'
 import { useUpdateStudentMutation } from '~/composables/mutations/useUpdateStudentMutation'
 
@@ -14,7 +15,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  success: [student: Student]
+  'success': [student: Student]
 }>()
 
 const isEditMode = computed(() => !!props.student)
@@ -24,7 +25,8 @@ const { handleSubmit, isSubmitting, resetForm, setValues } = useForm<StudentForm
 })
 
 watch(() => props.open, (isOpen) => {
-  if (!isOpen) return
+  if (!isOpen)
+    return
 
   setValues({
     first_name: props.student?.first_name ?? '',
@@ -67,7 +69,8 @@ const onSubmit = handleSubmit(async (values) => {
     emit('success', result)
     emit('update:open', false)
     resetForm()
-  } catch (error: any) {
+  }
+  catch (error: any) {
     toast.error(error.message || 'Помилка збереження учня')
   }
 })

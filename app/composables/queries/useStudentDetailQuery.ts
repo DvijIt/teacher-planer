@@ -1,5 +1,5 @@
-import { queryKeys } from '~/composables/queries/keys'
 import type { StudentWithGroups } from '~~/types'
+import { queryKeys } from '~/composables/queries/keys'
 
 export function useStudentDetailQuery(studentId: Ref<string>) {
   const supabase = useSupabaseClient()
@@ -13,7 +13,8 @@ export function useStudentDetailQuery(studentId: Ref<string>) {
         .eq('id', studentId.value)
         .single()
 
-      if (error) throw error
+      if (error)
+        throw error
 
       const { group_students, ...student } = data
       return { ...student, groups: group_students ?? [] }

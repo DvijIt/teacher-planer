@@ -1,5 +1,5 @@
-import { queryKeys } from '~/composables/queries/keys'
 import type { UpdateLessonsBalancePayload } from '~~/types'
+import { queryKeys } from '~/composables/queries/keys'
 
 export function useUpdateLessonsBalanceMutation() {
   const supabase = useSupabaseClient()
@@ -12,7 +12,8 @@ export function useUpdateLessonsBalanceMutation() {
           .from('group_students')
           .update({ lessons_balance: payload.balance })
           .eq('id', payload.group_student_id)
-        if (error) throw error
+        if (error)
+          throw error
         return
       }
 
@@ -21,7 +22,8 @@ export function useUpdateLessonsBalanceMutation() {
           .from('students')
           .update({ individual_lessons_balance: payload.balance })
           .eq('id', payload.student_id)
-        if (error) throw error
+        if (error)
+          throw error
       }
     },
     onSuccess: () => {

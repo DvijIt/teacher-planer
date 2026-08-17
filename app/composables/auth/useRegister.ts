@@ -1,6 +1,6 @@
-import type { RegisterFormData } from "~~/types/forms"
+import type { RegisterFormData } from '~~/types/forms'
 
-export const useRegister = () => {
+export function useRegister() {
   const supabase = useSupabaseClient()
 
   async function register(data: RegisterFormData) {
@@ -16,10 +16,11 @@ export const useRegister = () => {
       },
     })
 
-    if (error) throw error
+    if (error)
+      throw error
   }
 
   return {
-    register
+    register,
   }
 }
