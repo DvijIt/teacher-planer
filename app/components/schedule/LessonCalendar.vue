@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { CalendarEvent, CalendarEventAction, EventDraft } from 'vue-calendar-core'
-import type { LessonInput, LessonWithTarget } from '~~/types'
+import type { DeleteLessonScope, LessonInput, LessonWithTarget } from '~~/types'
 import { getLocalTimeZone } from '@internationalized/date'
+import { Ban, Pencil, RotateCcw, Trash2 } from '@lucide/vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { provideCalendarMessages, ukCalendarMessages } from 'vue-calendar-core'
 import { toast } from 'vue-sonner'
 import CalendarLessonSheet from '@/components/calendar/CalendarLessonSheet.vue'
 import CalendarRoot from '@/components/calendar/CalendarRoot.vue'
+import DeleteLessonDialog from './DeleteLessonDialog.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -40,6 +42,7 @@ const { data: lessons, error: scheduleError } = useScheduleQuery(scheduleParams)
 const createLesson = useCreateLessonMutation()
 const updateLesson = useUpdateLessonMutation()
 const cancelLesson = useCancelLessonMutation()
+const deleteLesson = useDeleteLessonMutation()
 
 watch(scheduleError, (err) => {
   if (err)
@@ -100,25 +103,76 @@ async function onMove({ id, startMs, endMs, commit, reject }: {
   }
 }
 
-async function onRemove(payload: string | { id: string, commit: () => void, reject: () => void }) {
-  // подія приходить і зі шторки (просто id), і з календаря (з commit/reject)
-  const id = typeof payload === 'string' ? payload : payload.id
+const restoreLesson = useRestoreLessonMutation()
+
+async function onCancel(id: string, close: () => void) {
+  close()
   try {
     await cancelLesson.mutateAsync(id)
-    if (typeof payload !== 'string')
-      payload.commit()
-    isEditorOpen.value = false
     toast.success('Заняття скасовано')
   }
   catch {
-    if (typeof payload !== 'string')
-      payload.reject()
-    else toast.error('Не вдалося скасувати заняття')
+    toast.error('Не вдалося скасувати заняття')
+  }
+}
+
+async function onRestore(id: string, close: () => void) {
+  close()
+  try {
+    await restoreLesson.mutateAsync(id)
+    toast.success('Заняття відновлено')
+  }
+  catch {
+    toast.error('Не вдалося відновити заняття')
   }
 }
 
 function onError({ message }: { action: CalendarEventAction, message: string }) {
   toast.error(message)
+}
+
+const isDeleteDialogOpen = shallowRef(false)
+const lessonToDelete = shallowRef<LessonWithTarget | null>(null)
+
+function onDeleteRequest(event: { meta?: LessonWithTarget | null }, close: () => void) {
+  if (!event.meta)
+    return
+  close()
+  lessonToDelete.value = event.meta
+  isDeleteDialogOpen.value = true
+}
+
+async function onDeleteConfirm(scope: DeleteLessonScope) {
+  const lesson = lessonToDelete.value
+  if (!lesson)
+    return
+
+  try {
+    const deleted = await deleteLesson.mutateAsync({
+      id: lesson.id,
+      scope,
+      parent_lesson_id: lesson.parent_lesson_id,
+    })
+    isEditorOpen.value = false
+    toast.success(deleted > 1 ? `Видалено занять: ${deleted}` : 'Заняття видалено')
+  }
+  catch {
+    toast.error('Не вдалося видалити заняття')
+  }
+  finally {
+    lessonToDelete.value = null
+  }
+}
+
+function cancelledAtLabel(event: { meta?: LessonWithTarget | null }): string {
+  const cancelledAt = event.meta?.cancelled_at
+  if (!cancelledAt)
+    return ''
+  return ` · ${new Intl.DateTimeFormat(props.locale, {
+    day: 'numeric',
+    month: 'long',
+    timeZone,
+  }).format(new Date(cancelledAt))}`
 }
 </script>
 
@@ -133,7 +187,6 @@ function onError({ message }: { action: CalendarEventAction, message: string }) 
       @open-editor="onOpenEditor"
       @range-change="onRangeChange"
       @move="onMove"
-      @remove="onRemove"
       @error="onError"
     >
       <template #event-content="{ event, timeLabel, isCompact, timeAttrs }">
@@ -141,8 +194,8 @@ function onError({ message }: { action: CalendarEventAction, message: string }) 
           class="event-card__title min-w-0 truncate font-medium"
           :class="isCancelledEvent(event) ? 'line-through opacity-70' : undefined"
         >{{ event.title }}</span>
-        <!-- timeAttrs розкладаємо обов'язково: під час перетягування
-             useEventDrag пише час прямо в цей вузол, повз Vue -->
+        <!-- Spreading timeAttrs is mandatory: while dragging, useEventDrag
+             writes the time straight into this node, bypassing Vue -->
         <span
           v-bind="timeAttrs"
           class="event-card__time min-w-0 truncate opacity-75"
@@ -159,6 +212,44 @@ function onError({ message }: { action: CalendarEventAction, message: string }) 
           {{ isCancelledEvent(event) ? 'Скасовано' : timeLabel }}
         </span>
       </template>
+
+      <template #popover-badge="{ event }">
+        <span
+          v-if="isCancelledEvent(event)"
+          class="mt-1 inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground"
+        >Скасовано{{ cancelledAtLabel(event) }}</span>
+      </template>
+
+      <template #popover-actions="{ event, edit, close }">
+        <Button
+          v-if="isCancelledEvent(event)"
+          size="sm"
+          variant="outline"
+          @click="onRestore(event.id, close)"
+        >
+          <RotateCcw class="size-3.5" />
+          Відновити
+        </Button>
+        <template v-else>
+          <Button size="sm" variant="outline" @click="edit">
+            <Pencil class="size-3.5" />
+            Редагувати
+          </Button>
+          <Button size="sm" variant="ghost" @click="onCancel(event.id, close)">
+            <Ban class="size-3.5" />
+            Скасувати
+          </Button>
+        </template>
+        <Button
+          size="sm"
+          variant="ghost"
+          class="ms-auto text-destructive hover:text-destructive"
+          @click="onDeleteRequest(event, close)"
+        >
+          <Trash2 class="size-3.5" />
+          Видалити
+        </Button>
+      </template>
     </CalendarRoot>
 
     <CalendarLessonSheet
@@ -168,7 +259,15 @@ function onError({ message }: { action: CalendarEventAction, message: string }) 
       :locale="locale"
       :is-submitting="isSubmitting"
       @submit="onSubmit"
-      @remove="onRemove"
+      @cancel="id => onCancel(id, () => (isEditorOpen = false))"
+      @restore="id => onRestore(id, () => (isEditorOpen = false))"
+      @delete="lesson => onDeleteRequest({ meta: lesson }, () => {})"
+    />
+
+    <DeleteLessonDialog
+      v-model:open="isDeleteDialogOpen"
+      :lesson="lessonToDelete"
+      @confirm="onDeleteConfirm"
     />
   </ClientOnly>
 </template>

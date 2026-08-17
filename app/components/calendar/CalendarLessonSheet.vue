@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EventDraft } from 'vue-calendar-core'
 import type { LessonInput, LessonWithTarget } from '~~/types'
-import { Trash2 } from '@lucide/vue'
+import { Ban, RotateCcw, Trash2 } from '@lucide/vue'
 import { computed } from 'vue'
 import LessonForm from '@/components/schedule/LessonForm.vue'
 import { Button } from '@/components/ui/button'
@@ -26,8 +26,13 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   submit: [payload: { id?: string, values: LessonInput }]
-  remove: [id: string]
+  cancel: [id: string]
+  restore: [id: string]
+  delete: [lesson: LessonWithTarget]
 }>()
+
+const lesson = computed(() => props.draft?.meta ?? null)
+const isCancelled = computed(() => Boolean(lesson.value?.is_cancelled))
 
 const open = defineModel<boolean>('open', { required: true })
 
@@ -40,13 +45,6 @@ const formValues = computed(() =>
 
 function onSubmit(values: LessonInput) {
   emit('submit', { id: props.draft?.id, values })
-}
-
-function onRemove() {
-  if (!props.draft?.id)
-    return
-  emit('remove', props.draft.id)
-  open.value = false
 }
 </script>
 
@@ -74,15 +72,36 @@ function onRemove() {
 
       <SheetFooter class="flex-row items-center gap-2 border-t border-border">
         <Button
-          v-if="isEditing"
+          v-if="isEditing && !isCancelled"
+          type="button"
+          variant="ghost"
+          size="sm"
+          @click="emit('cancel', draft!.id!)"
+        >
+          <Ban class="size-4" />
+          Скасувати заняття
+        </Button>
+        <Button
+          v-else-if="isEditing"
+          type="button"
+          variant="ghost"
+          size="sm"
+          @click="emit('restore', draft!.id!)"
+        >
+          <RotateCcw class="size-4" />
+          Відновити
+        </Button>
+        <Button
+          v-if="isEditing && lesson"
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="Скасувати заняття"
-          @click="onRemove"
+          aria-label="Видалити заняття"
+          @click="emit('delete', lesson)"
         >
           <Trash2 class="size-4 text-destructive" />
         </Button>
+
         <Button
           type="button"
           variant="outline"
@@ -91,8 +110,6 @@ function onRemove() {
         >
           Закрити
         </Button>
-        <!-- form-атрибут дозволяє кнопці жити поза <form> — саме тому форма
-             не мусить володіти власною обгорткою -->
         <Button type="submit" :form="FORM_ID" :disabled="isSubmitting">
           {{ isEditing ? 'Зберегти' : 'Створити' }}
         </Button>
