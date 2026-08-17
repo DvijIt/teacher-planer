@@ -20,6 +20,7 @@ const props = defineProps<{
   events: Map<string, NormalizedEvent<TMeta>>
   scrollToPercent?: number
   isLoading?: boolean
+  isEventReadOnly?: (event: NormalizedEvent<TMeta>) => boolean
 }>()
 
 const emit = defineEmits<{
@@ -254,6 +255,7 @@ function draftStyle(day: CalendarDay) {
             positioned.event.color,
             // Без цього картка зі своїми полями завмерла б на зміну meta.
             positioned.event.meta,
+            isEventReadOnly?.(positioned.event),
           ]"
           :segment="positioned"
           :bounds="day.viewport"
@@ -262,6 +264,7 @@ function draftStyle(day: CalendarDay) {
           :locale="locale"
           :time-zone="timeZone"
           :is-focus-stop="roving.isActive(positioned.key)"
+          :read-only="isEventReadOnly?.(positioned.event) ?? false"
           @select="onSelect"
           @gesture-start="onGestureStart"
           @nudge="onNudge"

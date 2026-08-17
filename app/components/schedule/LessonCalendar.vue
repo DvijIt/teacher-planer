@@ -51,21 +51,6 @@ const isSubmitting = computed(() => createLesson.isPending.value || updateLesson
 const events = computed<CalendarEvent<LessonWithTarget>[]>(() =>
   (lessons.value ?? []).map(lessonToEvent))
 
-// function lessonToEvent(lesson: LessonWithTarget): CalendarEvent<LessonWithTarget> {
-//   return {
-//     id: lesson.id,
-//     title: lesson.title
-//       ?? lesson.group?.name
-//       ?? (lesson.student ? `${lesson.student.first_name} ${lesson.student.last_name}` : 'Заняття'),
-//     start: lesson.start_time,
-//     end: lesson.end_time,
-//     allDay: false,
-//     color: 'blue' as EventColor,
-//     location: lesson.location ?? undefined,
-//     meta: lesson,
-//   }
-// }
-
 const isEditorOpen = shallowRef(false)
 const editorDraft = shallowRef<EventDraft<LessonWithTarget> | null>(null)
 
@@ -144,6 +129,7 @@ function onError({ message }: { action: CalendarEventAction, message: string }) 
       :locale="locale"
       :time-zone="timeZone"
       :messages="calendarMessages"
+      :is-event-read-only="isCancelledEvent"
       @open-editor="onOpenEditor"
       @range-change="onRangeChange"
       @move="onMove"

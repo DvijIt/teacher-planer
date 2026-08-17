@@ -18,12 +18,14 @@ const props = withDefaults(
     dayEndHour?: number
     events: CalendarEvent<TMeta>[]
     messages?: DeepPartial<CalendarMessages>
+    isEventReadOnly?: (event: NormalizedEvent<TMeta>) => boolean
   }>(),
   {
     timeZone: undefined,
     dayStartHour: 0,
     dayEndHour: 24,
     messages: undefined,
+    isEventReadOnly: undefined,
   },
 )
 
@@ -276,6 +278,7 @@ const scrollToPercent = computed(() => {
       :time-zone="timeZone"
       :events="events.items.value"
       :scroll-to-percent="scrollToPercent"
+      :is-event-read-only="isEventReadOnly"
       @select-event="onSelectEvent"
       @change-times="onChangeTimes"
       @create-in-slot="onCreateInSlot"

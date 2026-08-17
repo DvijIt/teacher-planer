@@ -15,8 +15,9 @@ const props = withDefaults(
     width?: number
     /** Чи саме ця картка бере на себе Tab. Решта доступна стрілками. */
     isFocusStop?: boolean
+    readOnly?: boolean
   }>(),
-  { left: 0, width: 1, isFocusStop: false },
+  { left: 0, width: 1, isFocusStop: false, readOnly: false },
 )
 
 const emit = defineEmits<{
@@ -78,7 +79,7 @@ const isCompact = computed(
  * Тягнути за нижній край має сенс лише тоді, коли цей край справді є кінцем
  * події. У сегмента, що триває в наступну добу, знизу нічого не закінчується.
  */
-const canResize = computed(() => !props.segment.continuesAfter)
+const canResize = computed(() => !props.segment.continuesAfter && !props.readOnly)
 
 /**
  * Час беремо з самої події, а не з обрізаного сегмента: у другій половині
@@ -131,7 +132,7 @@ onMounted(() => {
 })
 
 function onGesture(pointerEvent: PointerEvent, mode: DragMode) {
-  if (!root.value)
+  if (!root.value || props.readOnly)
     return
   emit('gesture-start', { pointerEvent, segment: props.segment, mode, element: root.value })
 }
