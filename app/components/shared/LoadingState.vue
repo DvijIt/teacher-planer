@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2 } from '@lucide/vue';
+import { Loader2 } from '@lucide/vue'
 
 withDefaults(defineProps<{
   text?: string
@@ -17,7 +17,9 @@ const sizeClasses = {
 
 <template>
   <div class="flex flex-col items-center justify-center py-12 px-4">
-    <Loader2 :class="['animate-spin text-primary', sizeClasses[size]]" />
-    <p v-if="text" class="mt-4 text-sm text-muted-foreground">{{ text }}</p>
+    <Loader2 class="animate-spin text-primary" :class="[sizeClasses[size]]" />
+    <p v-if="text" class="mt-4 text-sm text-muted-foreground">
+      {{ text }}
+    </p>
   </div>
 </template>

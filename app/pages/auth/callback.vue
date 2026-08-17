@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { toast } from 'vue-sonner';
-import { queryKeys } from '~/composables/queries/keys';
-import { fetchTeacherProfile } from '~/composables/shared/useProfile';
+import { toast } from 'vue-sonner'
+import { queryKeys } from '~/composables/queries/keys'
+import { fetchTeacherProfile } from '~/composables/shared/useProfile'
 
 definePageMeta({
   layout: 'auth',
@@ -88,9 +88,9 @@ onMounted(async () => {
       console.error('No session found:', sessionError)
       toast.error('Сесію не знайдено')
       navigateTo('/auth/login?error=callback_failed')
-      return
     }
-  } catch (error) {
+  }
+  catch (error) {
     console.error('Callback error:', error)
     toast.error('Помилка при обробці запиту')
     navigateTo('/auth/login?error=callback_failed')

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Archive, Eye } from '@lucide/vue'
 import type { GroupWithMembers } from '~~/types'
-import { Button } from '~/components/ui/button'
-import { Input } from '~/components/ui/input'
-import { Checkbox } from '~/components/ui/checkbox'
-import { Badge } from '~/components/ui/badge'
+import { Archive, Eye } from '@lucide/vue'
 import EmptyState from '~/components/shared/EmptyState.vue'
+import { Badge } from '~/components/ui/badge'
+import { Button } from '~/components/ui/button'
+import { Checkbox } from '~/components/ui/checkbox'
+import { Input } from '~/components/ui/input'
 
 interface Props {
   groups: GroupWithMembers[]
@@ -16,7 +16,7 @@ interface Props {
 interface Emits {
   (e: 'archive', groupId: string): void
   (e: 'update:search', value: string): void
-  (e: 'update:includeArchived', value: boolean): void
+  (e: 'update:include-archived', value: boolean): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -37,8 +37,8 @@ const filteredGroups = computed(() => {
   if (search.value) {
     const term = search.value.toLowerCase()
     filtered = filtered.filter(group =>
-      group.name.toLowerCase().includes(term) ||
-      (group.subject?.toLowerCase().includes(term) ?? false),
+      group.name.toLowerCase().includes(term)
+      || (group.subject?.toLowerCase().includes(term) ?? false),
     )
   }
 
@@ -56,7 +56,7 @@ watch(search, (value) => {
 })
 
 watch(includeArchived, (value) => {
-  emit('update:includeArchived', value)
+  emit('update:include-archived', value)
 })
 
 function handleArchive(groupId: string) {
@@ -83,14 +83,20 @@ function handleArchive(groupId: string) {
     <div v-if="isLoading" class="flex items-center justify-center py-12">
       <div class="text-center">
         <div class="h-8 w-8 rounded-full border-2 border-muted border-t-primary animate-spin mx-auto mb-4" />
-        <p class="text-sm text-muted-foreground">Завантаження групи...</p>
+        <p class="text-sm text-muted-foreground">
+          Завантаження групи...
+        </p>
       </div>
     </div>
 
     <!-- Error State -->
     <div v-else-if="error" class="rounded-lg border border-destructive bg-destructive/10 p-4">
-      <p class="text-sm text-destructive font-medium">Помилка завантаження груп</p>
-      <p class="text-xs text-destructive/80 mt-1">{{ error.message }}</p>
+      <p class="text-sm text-destructive font-medium">
+        Помилка завантаження груп
+      </p>
+      <p class="text-xs text-destructive/80 mt-1">
+        {{ error.message }}
+      </p>
     </div>
 
     <!-- Empty State -->
@@ -108,10 +114,18 @@ function handleArchive(groupId: string) {
       <table class="w-full">
         <thead>
           <tr class="border-b bg-muted/50">
-            <th class="px-4 py-3 text-left text-sm font-semibold">Назва</th>
-            <th class="px-4 py-3 text-left text-sm font-semibold">Предмет</th>
-            <th class="px-4 py-3 text-left text-sm font-semibold">Учні</th>
-            <th class="px-4 py-3 text-right text-sm font-semibold">Дії</th>
+            <th class="px-4 py-3 text-left text-sm font-semibold">
+              Назва
+            </th>
+            <th class="px-4 py-3 text-left text-sm font-semibold">
+              Предмет
+            </th>
+            <th class="px-4 py-3 text-left text-sm font-semibold">
+              Учні
+            </th>
+            <th class="px-4 py-3 text-right text-sm font-semibold">
+              Дії
+            </th>
           </tr>
         </thead>
         <tbody class="divide-y">
@@ -129,7 +143,9 @@ function handleArchive(groupId: string) {
                   :title="`Колір: ${group.color}`"
                 />
                 <div class="flex-1 min-w-0">
-                  <p class="font-medium text-sm truncate">{{ group.name }}</p>
+                  <p class="font-medium text-sm truncate">
+                    {{ group.name }}
+                  </p>
                   <p v-if="group.description" class="text-xs text-muted-foreground truncate">
                     {{ group.description }}
                   </p>

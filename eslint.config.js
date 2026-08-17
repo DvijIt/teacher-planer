@@ -17,6 +17,11 @@ export default antfu(
       'registry.json',
       'www/public/r',
       'docs/',
+      '**/*.md',
+      '**/*.mjs',
+      'nuxt.config.ts',
+      '**/01.nuxt-query.ts',
+      '**/config.toml',
     ],
   },
   {

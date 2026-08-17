@@ -18,7 +18,8 @@ export function useBreadcrumbs() {
 
   const breadcrumbs = computed<BreadcrumbItem[]>(() => {
     const segments = route.path.split('/').filter(Boolean)
-    if (segments.length === 0) return [{ label: 'Головна', href: '/' }]
+    if (segments.length === 0)
+      return [{ label: 'Головна', href: '/' }]
 
     const [section, ...rest] = segments
     const label = PAGE_LABELS[section!] ?? section!

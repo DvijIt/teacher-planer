@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import type { LoginFormData } from '~~/types/forms'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
+import { loginSchema } from '~~/types/forms'
 import { useLogin } from '~/composables/auth/useLogin'
-import { loginSchema, type LoginFormData } from '~~/types/forms'
 
 definePageMeta({
   layout: 'auth',
@@ -28,9 +29,11 @@ onMounted(() => {
   if (error) {
     if (error === 'expired_token') {
       toast.error('Посилання недійсне або прострочене')
-    } else if (error === 'invalid_token') {
+    }
+    else if (error === 'invalid_token') {
       toast.error('Невірне посилання для підтвердження')
-    } else if (error === 'callback_failed') {
+    }
+    else if (error === 'callback_failed') {
       toast.error('Помилка при обробці запиту')
     }
 
@@ -46,8 +49,8 @@ const { handleSubmit, isSubmitting } = useForm<LoginFormData>({
 const onSubmit = handleSubmit(async (values) => {
   try {
     await login(values)
-
-  } catch (error: any) {
+  }
+  catch (error: any) {
     const errorMessage = error.message || 'Помилка входу'
     toast.error(errorMessage)
 
@@ -60,16 +63,19 @@ const onSubmit = handleSubmit(async (values) => {
 })
 
 async function handleResendEmail() {
-  if (!emailForResend.value) return
+  if (!emailForResend.value)
+    return
 
   try {
     isResending.value = true
     await resendConfirmationEmail(emailForResend.value)
     toast.success('Лист для підтвердження надіслано на ваш email')
     showResendEmail.value = false
-  } catch (error: any) {
+  }
+  catch (error: any) {
     toast.error(error.message || 'Помилка при надсиланні листа')
-  } finally {
+  }
+  finally {
     isResending.value = false
   }
 }
@@ -77,7 +83,8 @@ async function handleResendEmail() {
 async function handleOAuth(provider: 'google') {
   try {
     await loginWithProvider(provider)
-  } catch (error: any) {
+  }
+  catch (error: any) {
     toast.error(error.message)
   }
 }
@@ -89,8 +96,8 @@ async function handleOAuth(provider: 'google') {
       <CardTitle>Вхід</CardTitle>
     </CardHeader>
     <CardContent>
-      <form @submit="onSubmit" class="space-y-4">
-        <FormField name="email" v-slot="{ componentField }">
+      <form class="space-y-4" @submit="onSubmit">
+        <FormField v-slot="{ componentField }" name="email">
           <FormItem>
             <FormLabel>Email</FormLabel>
             <FormControl>
@@ -100,7 +107,7 @@ async function handleOAuth(provider: 'google') {
           </FormItem>
         </FormField>
 
-        <FormField name="password" v-slot="{ componentField }">
+        <FormField v-slot="{ componentField }" name="password">
           <FormItem>
             <FormLabel>Пароль</FormLabel>
             <FormControl>
@@ -114,8 +121,14 @@ async function handleOAuth(provider: 'google') {
           <p class="text-sm text-muted-foreground">
             Ваш email не підтверджено. Натисніть нижче, щоб надіслати нове підтвердження.
           </p>
-          <Button type="button" variant="outline" size="sm" @click="handleResendEmail" :disabled="isResending"
-            class="w-full">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            :disabled="isResending"
+            class="w-full"
+            @click="handleResendEmail"
+          >
             {{ isResending ? 'Відправка...' : 'Надіслати лист для підтвердження' }}
           </Button>
         </div>

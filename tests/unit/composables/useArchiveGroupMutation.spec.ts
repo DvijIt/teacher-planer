@@ -1,5 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { useArchiveGroupMutation } from '~/composables/mutations/useArchiveGroupMutation'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('useArchiveGroupMutation', () => {
   beforeEach(() => {

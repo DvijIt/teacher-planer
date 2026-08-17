@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import type { GroupMember, GroupWithMembers } from '~~/types'
 import { Minus, Plus, Trash2, UserPlus } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import type { GroupMember, GroupWithMembers } from '~~/types'
-import { useStudentsQuery } from '~/composables/queries/useStudentsQuery'
 import { useAddStudentToGroupMutation } from '~/composables/mutations/useAddStudentToGroupMutation'
 import { useRemoveStudentFromGroupMutation } from '~/composables/mutations/useRemoveStudentFromGroupMutation'
 import { useUpdateGroupStudentBalanceMutation } from '~/composables/mutations/useUpdateGroupStudentBalanceMutation'
+import { useStudentsQuery } from '~/composables/queries/useStudentsQuery'
 import { useConfirm } from '~/composables/shared/useConfirm'
 
 const props = defineProps<{
@@ -28,10 +28,12 @@ function changeBalance(member: GroupMember, delta: number) {
 
 function onBalanceInputChange(member: GroupMember, event: Event) {
   const raw = (event.target as HTMLInputElement).value
-  if (raw.trim() === '') return
+  if (raw.trim() === '')
+    return
 
   const value = Number(raw)
-  if (Number.isNaN(value)) return
+  if (Number.isNaN(value))
+    return
 
   updateBalance(
     { group_id: props.group.id, student_id: member.student_id, balance: value },
@@ -49,7 +51,8 @@ async function handleRemove(member: GroupMember) {
     description: `${member.student.first_name} ${member.student.last_name} буде видалений(а) з групи "${props.group.name}".`,
     variant: 'destructive',
   })
-  if (!ok) return
+  if (!ok)
+    return
 
   removeStudent(
     { group_id: props.group.id, student_id: member.student_id },
@@ -81,7 +84,8 @@ function openAddDialog() {
 }
 
 function handleAddStudent() {
-  if (!selectedStudentId.value) return
+  if (!selectedStudentId.value)
+    return
 
   addStudent(
     { group_id: props.group.id, student_id: selectedStudentId.value, lessons_balance: 0 },
@@ -99,7 +103,9 @@ function handleAddStudent() {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between">
-      <p class="text-sm text-muted-foreground">Учасників: {{ activeMembers.length }}</p>
+      <p class="text-sm text-muted-foreground">
+        Учасників: {{ activeMembers.length }}
+      </p>
       <Button size="sm" @click="openAddDialog">
         <UserPlus class="h-4 w-4 mr-2" />
         Додати учня
@@ -119,7 +125,9 @@ function handleAddStudent() {
             <TableHead>Ім'я</TableHead>
             <TableHead>Контакти</TableHead>
             <TableHead>Баланс занять</TableHead>
-            <TableHead class="text-right">Дії</TableHead>
+            <TableHead class="text-right">
+              Дії
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { cn } from "@/lib/utils"
-import { X } from "@lucide/vue"
-import { reactiveOmit } from "@vueuse/core"
-import type { TagsInputItemDeleteProps } from "reka-ui"
-import { TagsInputItemDelete, useForwardProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
+import type { TagsInputItemDeleteProps } from 'reka-ui'
+import type { HTMLAttributes } from 'vue'
+import { X } from '@lucide/vue'
+import { reactiveOmit } from '@vueuse/core'
+import { TagsInputItemDelete, useForwardProps } from 'reka-ui'
+import { cn } from '@/lib/utils'
 
-const props = defineProps<TagsInputItemDeleteProps & { class?: HTMLAttributes["class"] }>()
+const props = defineProps<TagsInputItemDeleteProps & { class?: HTMLAttributes['class'] }>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, 'class')
 
 const forwardedProps = useForwardProps(delegatedProps)
 </script>

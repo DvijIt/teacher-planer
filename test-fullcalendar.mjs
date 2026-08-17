@@ -1,5 +1,5 @@
+import fs from 'node:fs'
 import { chromium } from 'playwright'
-import fs from 'fs'
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
@@ -11,7 +11,7 @@ try {
   console.log('📍 Loading page http://localhost:3001/calendar-full-vue...')
   await page.goto('http://localhost:3001/calendar-full-vue', {
     waitUntil: 'networkidle',
-    timeout: 30000
+    timeout: 30000,
   })
 
   // Wait for Vue to render
@@ -28,7 +28,8 @@ try {
   // Check CSS application
   const styles = await page.evaluate(() => {
     const el = document.querySelector('.fc')
-    if (!el) return { error: 'No .fc element found' }
+    if (!el)
+      return { error: 'No .fc element found' }
 
     const computed = window.getComputedStyle(el)
     const parent = el.parentElement
@@ -38,7 +39,7 @@ try {
       fcDisplay: computed.display,
       fcBackgroundColor: computed.backgroundColor,
       parentDisplay: parentComputed.display,
-      htmlContent: el.innerHTML.substring(0, 200)
+      htmlContent: el.innerHTML.substring(0, 200),
     }
   }).catch(e => ({ error: e.message }))
 
@@ -47,17 +48,18 @@ try {
   // Take screenshot
   await page.screenshot({
     path: './test-fullcalendar.png',
-    fullPage: true
+    fullPage: true,
   })
   console.log('✅ Screenshot saved to test-fullcalendar.png')
 
   // Check if CSS files are loaded
   const styleSheets = await page.evaluate(() => {
     return Array.from(document.styleSheets)
-      .map(sheet => {
+      .map((sheet) => {
         try {
           return sheet.href || '(inline)'
-        } catch (e) {
+        }
+        catch (e) {
           return '(restricted)'
         }
       })
@@ -66,9 +68,10 @@ try {
 
   console.log('📚 FullCalendar stylesheets loaded:', styleSheets.length)
   styleSheets.forEach(sheet => console.log(`  - ${sheet}`))
-
-} catch (e) {
+}
+catch (e) {
   console.error('❌ Error:', e.message)
-} finally {
+}
+finally {
   await browser.close()
 }

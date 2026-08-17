@@ -31,16 +31,24 @@ function decrement() {
 
 function onInputChange(event: Event) {
   const rawValue = (event.target as HTMLInputElement).value
-  if (rawValue.trim() === '') return
+  if (rawValue.trim() === '')
+    return
 
   const value = Number(rawValue)
-  if (!Number.isNaN(value)) commit(value)
+  if (!Number.isNaN(value))
+    commit(value)
 }
 </script>
 
 <template>
   <div class="flex items-center gap-1" @click.stop>
-    <Button variant="outline" size="icon" class="h-7 w-7" :disabled="isPending" @click="decrement">
+    <Button
+      variant="outline"
+      size="icon"
+      class="h-7 w-7"
+      :disabled="isPending"
+      @click="decrement"
+    >
       <Minus class="h-3 w-3" />
     </Button>
     <Input
@@ -51,7 +59,13 @@ function onInputChange(event: Event) {
       :disabled="isPending"
       @change="onInputChange"
     />
-    <Button variant="outline" size="icon" class="h-7 w-7" :disabled="isPending" @click="increment">
+    <Button
+      variant="outline"
+      size="icon"
+      class="h-7 w-7"
+      :disabled="isPending"
+      @click="increment"
+    >
       <Plus class="h-3 w-3" />
     </Button>
   </div>

@@ -1,13 +1,14 @@
-import { queryKeys } from "~/composables/queries/keys";
-import type { TeacherProfile } from "~~/types";
+import type { TeacherProfile } from '~~/types'
+import { queryKeys } from '~/composables/queries/keys'
 
 export default defineNuxtRouteMiddleware((to) => {
-  if (to.path.startsWith('/billing')) return;
+  if (to.path.startsWith('/billing'))
+    return
 
-  const queryClient = useQueryClient();
-  const profile = queryClient.getQueryData(queryKeys.profile.current()) as TeacherProfile | undefined;
+  const queryClient = useQueryClient()
+  const profile = queryClient.getQueryData(queryKeys.profile.current()) as TeacherProfile | undefined
 
   if (profile?.subscriptionStatus !== 'active') {
-    return navigateTo('/billing');
+    return navigateTo('/billing')
   }
-});
+})

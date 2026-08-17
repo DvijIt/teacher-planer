@@ -1,13 +1,10 @@
 export * from './api'
 export * from './domain'
 export * from './enums'
-export * from './extended'
-export * from './forms'
-export * from './supabase'
-// export * from './wayforpay'
-// export * from './utils'
 export * from './errors'
+export * from './extended'
+export type { GroupMember, GroupWithMembers } from './extended'
+export * from './forms'
 
-// Group type exports (for convenience barrel imports)
-export type { GroupWithMembers, GroupMember } from './extended'
-export { groupSchema as GroupFormSchema, type GroupFormData } from './forms'
+export { type GroupFormData, groupSchema as GroupFormSchema } from './forms'
+export * from './supabase'

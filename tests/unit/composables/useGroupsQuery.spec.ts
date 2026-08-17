@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ref, computed } from 'vue'
-import { useGroupsQuery, type GroupsQueryParams } from '~/composables/queries/useGroupsQuery'
+import type { GroupsQueryParams } from '~/composables/queries/useGroupsQuery'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { computed, ref } from 'vue'
 
 // Mock data
 const mockGroups = [
@@ -81,7 +81,7 @@ describe('useGroupsQuery', () => {
 
     // Mock the final query result
     Object.assign(mockQuery, {
-      [Symbol.asyncIterator]: async function* () {
+      async* [Symbol.asyncIterator]() {
         yield { data: mockGroups, error: null }
       },
     })
@@ -192,8 +192,8 @@ describe('useGroupsQuery', () => {
     // Filter by search AND archived status
     const filtered = allGroups.filter(
       g =>
-        g.name.toLowerCase().includes(params.value.search?.toLowerCase() ?? '') &&
-        (!g.is_archived || params.value.include_archived),
+        g.name.toLowerCase().includes(params.value.search?.toLowerCase() ?? '')
+        && (!g.is_archived || params.value.include_archived),
     )
 
     // Should only return non-archived "English A1"
@@ -227,12 +227,12 @@ describe('useGroupsQuery', () => {
     })
 
     // Initial key
-    let initialKey = queryKeyFactory.value
+    const initialKey = queryKeyFactory.value
     expect(initialKey).toEqual(['groups', 'list', { search: '', include_archived: false }])
 
     // Change params
     baseParams.value = { search: 'Math', include_archived: false }
-    let updatedKey = queryKeyFactory.value
+    const updatedKey = queryKeyFactory.value
     expect(updatedKey).toEqual(['groups', 'list', { search: 'Math', include_archived: false }])
 
     // Query should invalidate on this change
