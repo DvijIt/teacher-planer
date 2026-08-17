@@ -16,6 +16,15 @@ const emit = defineEmits<{
   'select-day': [day: CalendarDay]
 }>()
 
+defineSlots<{
+  'event-content'?: (props: {
+    event: NormalizedEvent<TMeta>
+    bar: MonthBar<TMeta>
+    timeLabel: string
+    isSpanning: boolean
+  }) => unknown
+}>()
+
 const messages = useCalendarMessages()
 
 /**
@@ -58,9 +67,6 @@ const rows = computed(() =>
     const bars = computeMonthLanes(props.events.values(), week)
     const laneCount = bars.length === 0 ? 0 : Math.max(...bars.map(bar => bar.lane)) + 1
 
-    // Місце під «+N ще» віднімається лише тоді, коли є що ховати. Резервувати
-    // його завжди означало б втрачати цілий рядок подій у кожному тижні,
-    // де нічого не переповнюється.
     const visibleLanes = laneCount > capacity.value
       ? Math.max(0, capacity.value - Math.ceil(MORE_CHIP_PX / LANE_PX))
       : capacity.value
@@ -109,11 +115,6 @@ function moreStyle(columnIndex: number, visibleLanes: number) {
   }
 }
 
-/**
- * Смуга заливається кольором, лише коли вона справді смуга — тобто триває
- * більше за добу. Одноденна подія показується крапкою з часом, як у решті
- * календарів: суцільний прямокутник на одну клітинку читається як «весь день».
- */
 function isSpanning(bar: MonthBar<TMeta>): boolean {
   return bar.span > 1 || bar.continuesBefore || bar.continuesAfter
 }
@@ -193,11 +194,19 @@ function onSelect(bar: MonthBar<TMeta>, mouseEvent: MouseEvent) {
           :aria-label="`${bar.event.title}, ${fullDateLabel(row.week[bar.startIndex]!)}`"
           @click="onSelect(bar, $event)"
         >
-          <span v-if="!isSpanning(bar)" class="size-1.5 shrink-0 rounded-full bg-current" />
-          <span class="truncate font-medium">{{ bar.event.title }}</span>
-          <span v-if="!isSpanning(bar)" class="shrink-0 tabular-nums opacity-70">
-            {{ timeLabel(bar) }}
-          </span>
+          <slot
+            name="event-content"
+            :event="bar.event"
+            :bar="bar"
+            :time-label="timeLabel(bar)"
+            :is-spanning="isSpanning(bar)"
+          >
+            <span v-if="!isSpanning(bar)" class="size-1.5 shrink-0 rounded-full bg-current" />
+            <span class="truncate font-medium">{{ bar.event.title }}</span>
+            <span v-if="!isSpanning(bar)" class="shrink-0 tabular-nums opacity-70">
+              {{ timeLabel(bar) }}
+            </span>
+          </slot>
         </button>
 
         <template v-for="(count, columnIndex) in row.hidden" :key="columnIndex">

@@ -135,7 +135,31 @@ function onError({ message }: { action: CalendarEventAction, message: string }) 
       @move="onMove"
       @remove="onRemove"
       @error="onError"
-    />
+    >
+      <template #event-content="{ event, timeLabel, isCompact, timeAttrs }">
+        <span
+          class="event-card__title min-w-0 truncate font-medium"
+          :class="isCancelledEvent(event) ? 'line-through opacity-70' : undefined"
+        >{{ event.title }}</span>
+        <!-- timeAttrs розкладаємо обов'язково: під час перетягування
+             useEventDrag пише час прямо в цей вузол, повз Vue -->
+        <span
+          v-bind="timeAttrs"
+          class="event-card__time min-w-0 truncate opacity-75"
+        >{{ isCancelledEvent(event) && !isCompact ? `${timeLabel} · Скасовано` : timeLabel }}</span>
+      </template>
+
+      <template #month-event-content="{ event, timeLabel, isSpanning }">
+        <span v-if="!isSpanning" class="size-1.5 shrink-0 rounded-full bg-current" />
+        <span
+          class="truncate font-medium"
+          :class="isCancelledEvent(event) ? 'line-through opacity-70' : undefined"
+        >{{ event.title }}</span>
+        <span v-if="!isSpanning" class="shrink-0 tabular-nums opacity-70">
+          {{ isCancelledEvent(event) ? 'Скасовано' : timeLabel }}
+        </span>
+      </template>
+    </CalendarRoot>
 
     <CalendarLessonSheet
       v-model:open="isEditorOpen"

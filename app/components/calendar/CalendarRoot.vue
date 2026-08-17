@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TMeta">
-import type { CalendarDay, CalendarEvent, CalendarEventAction, CalendarMessages, CalendarView, DeepPartial, EventDraft, EventSegment, NormalizedEvent, SlotDraft } from 'vue-calendar-core'
+import type { CalendarDay, CalendarEvent, CalendarEventAction, CalendarMessages, CalendarView, DeepPartial, EventDraft, EventSegment, MonthBar, NormalizedEvent, SlotDraft } from 'vue-calendar-core'
 import { getLocalTimeZone, today } from '@internationalized/date'
 import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue'
 import { computed, nextTick, shallowRef, watch } from 'vue'
@@ -50,6 +50,12 @@ defineSlots<{
     timeLabel: string
     isCompact: boolean
     timeAttrs: { 'data-event-time': string }
+  }) => unknown
+  'month-event-content'?: (props: {
+    event: NormalizedEvent<TMeta>
+    bar: MonthBar<TMeta>
+    timeLabel: string
+    isSpanning: boolean
   }) => unknown
 }>()
 
@@ -267,7 +273,11 @@ const scrollToPercent = computed(() => {
       :events="events.items.value"
       @select-event="onSelectEvent"
       @select-day="onSelectDay"
-    />
+    >
+      <template v-if="$slots['month-event-content']" #event-content="scope">
+        <slot name="month-event-content" v-bind="scope" />
+      </template>
+    </CalendarMonthView>
 
     <CalendarTimeGridView
       v-else
