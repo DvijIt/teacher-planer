@@ -57,6 +57,13 @@ defineSlots<{
     timeLabel: string
     isSpanning: boolean
   }) => unknown
+  'popover-badge'?: (props: { event: NormalizedEvent<TMeta> }) => unknown
+  'popover-actions'?: (props: {
+    event: NormalizedEvent<TMeta>
+    edit: () => void
+    remove: () => void
+    close: () => void
+  }) => unknown
 }>()
 
 const timeZone = computed(() => props.timeZone ?? getLocalTimeZone())
@@ -304,8 +311,15 @@ const scrollToPercent = computed(() => {
       :anchor="selectedRect"
       :locale="locale"
       :time-zone="timeZone"
-      @edit="(event: NormalizedEvent) => onEditEvent(event as NormalizedEvent<TMeta>)"
+      @edit="onEditEvent"
       @remove="onRemoveEvent"
-    />
+    >
+      <template v-if="$slots['popover-badge']" #badge="scope">
+        <slot name="popover-badge" v-bind="scope" />
+      </template>
+      <template v-if="$slots['popover-actions']" #actions="scope">
+        <slot name="popover-actions" v-bind="scope" />
+      </template>
+    </CalendarEventPopover>
   </div>
 </template>

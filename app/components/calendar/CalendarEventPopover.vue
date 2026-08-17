@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="TMeta">
 import type { NormalizedEvent } from 'vue-calendar-core'
 import { MapPin, Pencil, Trash2 } from '@lucide/vue'
 import { computed } from 'vue'
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 
 const props = defineProps<{
-  event: NormalizedEvent | null
+  event: NormalizedEvent<TMeta> | null
   /** Прямокутник картки на екрані — до нього прив'язується поповер. */
   anchor: { top: number, left: number, width: number, height: number } | null
   locale: string
@@ -15,13 +15,40 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  edit: [event: NormalizedEvent]
+  edit: [event: NormalizedEvent<TMeta>]
   remove: [id: string]
+}>()
+
+defineSlots<{
+  badge?: (props: { event: NormalizedEvent<TMeta> }) => unknown
+  actions?: (props: {
+    event: NormalizedEvent<TMeta>
+    edit: () => void
+    remove: () => void
+    close: () => void
+  }) => unknown
 }>()
 
 const messages = useCalendarMessages()
 
 const open = defineModel<boolean>('open', { required: true })
+
+// The actions live in the script rather than inline in the template:
+// `v-if="event"` narrows the type only within the template itself, so inside
+// an arrow handed to a slot `event` becomes nullable again.
+function onEdit() {
+  if (props.event)
+    emit('edit', props.event)
+}
+
+function onRemove() {
+  if (props.event)
+    emit('remove', props.event.id)
+}
+
+function onClose() {
+  open.value = false
+}
 
 /**
  * Прив'язка до порожнього елемента, а не до картки.
@@ -83,6 +110,7 @@ const timeLabel = computed(() =>
           <p class="mt-0.5 text-xs text-muted-foreground first-letter:uppercase">
             {{ dayLabel }} · {{ timeLabel }}
           </p>
+          <slot name="badge" :event="event" />
         </div>
       </div>
 
@@ -96,19 +124,27 @@ const timeLabel = computed(() =>
       </p>
 
       <div class="mt-4 flex items-center gap-2">
-        <Button size="sm" variant="outline" @click="emit('edit', event)">
-          <Pencil class="size-3.5" />
-          {{ messages.edit }}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          class="ms-auto text-destructive hover:text-destructive"
-          @click="emit('remove', event.id)"
+        <slot
+          name="actions"
+          :event="event"
+          :edit="onEdit"
+          :remove="onRemove"
+          :close="onClose"
         >
-          <Trash2 class="size-3.5" />
-          {{ messages.remove }}
-        </Button>
+          <Button size="sm" variant="outline" @click="onEdit">
+            <Pencil class="size-3.5" />
+            {{ messages.edit }}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            class="ms-auto text-destructive hover:text-destructive"
+            @click="onRemove"
+          >
+            <Trash2 class="size-3.5" />
+            {{ messages.remove }}
+          </Button>
+        </slot>
       </div>
     </PopoverContent>
   </Popover>
