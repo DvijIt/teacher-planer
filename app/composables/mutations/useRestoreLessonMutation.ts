@@ -18,9 +18,9 @@ export function useRestoreLessonMutation() {
     onMutate: async (lessonId) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.schedule.all })
 
-      // Фільтр за фільтрами кеша обов'язковий і тут: у вкладці без
-      // include_cancelled відновлене заняття має, навпаки, з'явитися —
-      // а не зникнути, як при скасуванні.
+      // Re-filtering against the cache filters matters here too: in a view
+      // without include_cancelled a restored lesson must appear rather than
+      // disappear, which is the opposite of what cancelling does.
       const snapshot = patchScheduleCaches(queryClient, (lessons, filters) =>
         lessons
           .map(lesson => (lesson.id === lessonId

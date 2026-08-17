@@ -71,11 +71,12 @@ export function restoreScheduleCaches(
 }
 
 /**
- * Кеш без видалених занять.
+ * The cache without the deleted lessons.
  *
- * Для серії рахуємо голову так само, як `delete_lesson` у БД: у дитини вона в
- * `parent_lesson_id`, у голови це вона сама. Інакше оптимістичний кеш і
- * результат RPC розійшлись би, і серія блимала б до інвалідації.
+ * For a series the head is resolved exactly as `delete_lesson` does in the
+ * database: a child keeps it in `parent_lesson_id`, a head is its own. Any
+ * other rule would let the optimistic cache and the RPC result diverge, and
+ * the series would flicker until invalidation.
  */
 export function withoutDeletedLessons(
   lessons: Lesson[],

@@ -7,8 +7,8 @@ export function useDeleteLessonMutation() {
 
   return useMutation({
     mutationFn: async ({ id, scope }: DeleteLessonPayload): Promise<number> => {
-      // Видалення робить RPC, а не DELETE з клієнта: голову серії не можна
-      // прибрати наївно — ON DELETE CASCADE забрав би всі її повторення.
+      // An RPC deletes, not a client-side DELETE: the head of a series cannot
+      // be dropped naively — ON DELETE CASCADE would take every occurrence.
       const { data, error } = await client.rpc('delete_lesson', {
         p_lesson_id: id,
         p_scope: scope,

@@ -17,9 +17,10 @@ export function useUpdateLessonMutation() {
       if (error)
         throw error
 
-      // Синхронізуємо щоразу, коли payload несе recurrence, — включно з
-      // 'none'. Вимкнення повторення теж потребує перебудови: без виклику
-      // чисті майбутні заняття серії лишились би в розкладі назавжди.
+      // Sync whenever the payload carries a recurrence, 'none' included.
+      // Turning repetition off needs a rebuild too: without the call the
+      // untouched future lessons of the series would stay in the schedule
+      // forever.
       if (fields.recurrence !== undefined) {
         await $fetch('/api/schedule/sync-series', {
           method: 'POST',
