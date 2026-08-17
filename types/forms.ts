@@ -116,6 +116,13 @@ export function lessonFormValuesToInput(
 
 export type CreateLessonPayload = LessonInput
 export type UpdateLessonPayload = { id: string } & Partial<LessonInput>
+export type DeleteLessonScope = 'single' | 'series'
+
+export interface DeleteLessonPayload {
+  id: string
+  scope: DeleteLessonScope
+  parent_lesson_id?: string | null
+}
 
 export const homeworkSchema = z.object({
   group_id: z.string().uuid().optional(),

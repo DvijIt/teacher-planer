@@ -1,5 +1,5 @@
 import type { QueryClient, QueryKey } from '@tanstack/vue-query'
-import type { Lesson, ScheduleQueryParams } from '~~/types'
+import type { DeleteLessonPayload, Lesson, ScheduleQueryParams } from '~~/types'
 import { queryKeys } from '~/composables/queries/keys'
 
 export type ScheduleSnapshot = [QueryKey, Lesson[] | undefined][]
@@ -68,4 +68,22 @@ export function restoreScheduleCaches(
     return
   for (const [key, lessons] of snapshot)
     queryClient.setQueryData(key, lessons)
+}
+
+/**
+ * Кеш без видалених занять.
+ *
+ * Для серії рахуємо голову так само, як `delete_lesson` у БД: у дитини вона в
+ * `parent_lesson_id`, у голови це вона сама. Інакше оптимістичний кеш і
+ * результат RPC розійшлись би, і серія блимала б до інвалідації.
+ */
+export function withoutDeletedLessons(
+  lessons: Lesson[],
+  { id, scope, parent_lesson_id }: DeleteLessonPayload,
+): Lesson[] {
+  if (scope === 'single')
+    return lessons.filter(lesson => lesson.id !== id)
+
+  const headId = parent_lesson_id ?? id
+  return lessons.filter(lesson => lesson.id !== headId && lesson.parent_lesson_id !== headId)
 }

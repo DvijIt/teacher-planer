@@ -137,3 +137,33 @@ describe('patchScheduleCaches', () => {
     expect(queryClient.getQueryData(queryKeys.schedule.list({}))).toHaveLength(1)
   })
 })
+
+describe('withoutDeletedLessons', () => {
+  const head = makeLesson({ id: 'head', recurrence: 'weekly' })
+  const child = makeLesson({ id: 'child', parent_lesson_id: 'head' })
+  const other = makeLesson({ id: 'other' })
+
+  it('прибирає лише вказане заняття у scope single', () => {
+    const result = withoutDeletedLessons([head, child, other], { id: 'child', scope: 'single' })
+    expect(result.map(l => l.id)).toEqual(['head', 'other'])
+  })
+
+  it('лишає дітей живими, коли видаляють саму голову як одне заняття', () => {
+    const result = withoutDeletedLessons([head, child, other], { id: 'head', scope: 'single' })
+    expect(result.map(l => l.id)).toEqual(['child', 'other'])
+  })
+
+  it('прибирає всю серію по голові у scope series', () => {
+    const result = withoutDeletedLessons([head, child, other], { id: 'head', scope: 'series' })
+    expect(result.map(l => l.id)).toEqual(['other'])
+  })
+
+  it('знаходить голову серії по дитині', () => {
+    const result = withoutDeletedLessons([head, child, other], {
+      id: 'child',
+      scope: 'series',
+      parent_lesson_id: 'head',
+    })
+    expect(result.map(l => l.id)).toEqual(['other'])
+  })
+})
